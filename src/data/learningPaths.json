@@ -1,0 +1,226 @@
+[
+  {
+    "id": "ai-writing-path",
+    "title": "AI写作学习路径",
+    "description": "从基础提示词到专业内容创作，系统掌握AI辅助写作的全流程技能",
+    "icon": "📝",
+    "color": "#3B82F6",
+    "targetAudience": "内容创作者、营销人员、自媒体作者",
+    "totalTime": "6-9周",
+    "stages": [
+      {
+        "level": "beginner",
+        "title": "初级：基础认知",
+        "subtitle": "了解AI写作工具生态",
+        "description": "认识主流AI写作工具，掌握基本的对话技巧和提示词编写方法。这个阶段的目标是让你能够与AI进行有效的对话，获得满意的文本输出。",
+        "estimatedTime": "1-2周",
+        "goals": [
+          "了解主流AI写作工具的基本原理和使用场景",
+          "掌握ChatGPT/Claude/Kimi的基本对话技巧",
+          "学会编写清晰有效的简单提示词",
+          "能够用AI完成日常文本生成任务"
+        ],
+        "toolIds": ["chatgpt", "claude", "kimi", "doubao"],
+        "resourceFocus": "入门视频教程 + 官方快速上手指南"
+      },
+      {
+        "level": "intermediate",
+        "title": "中级：技能提升",
+        "subtitle": "结构化写作与提示词工程",
+        "description": "深入学习提示词工程，掌握结构化内容生成方法。学会让AI产出符合专业标准的文章、报告和营销文案。",
+        "estimatedTime": "2-3周",
+        "goals": [
+          "掌握高级提示词工程技巧（CoT、Few-shot、角色扮演）",
+          "能完成长文结构化创作（文章、报告、文案）",
+          "学会使用AI进行内容改写、润色和风格调整",
+          "理解AI写作的局限性和质量控制方法"
+        ],
+        "toolIds": ["chatgpt", "claude", "deepseek", "notion-ai"],
+        "resourceFocus": "进阶提示词教程 + 结构化写作实战案例"
+      },
+      {
+        "level": "advanced",
+        "title": "高级：专业应用",
+        "subtitle": "AI内容生产工作流",
+        "description": "构建完整的AI辅助内容生产流水线，实现从选题、大纲、初稿到优化发布的端到端自动化写作流程。",
+        "estimatedTime": "3-4周",
+        "goals": [
+          "建立个人/团队AI写作工作流（SOP）",
+          "掌握多工具协同创作（AI+编辑器+知识库）",
+          "实现批量内容生产与质量把控体系",
+          "能利用AI进行数据驱动的内容策略优化"
+        ],
+        "toolIds": ["chatgpt", "claude", "notion-ai", "gamma", "perplexity"],
+        "resourceFocus": "工作流设计 + 内容策略 + 实战案例分析"
+      }
+    ]
+  },
+  {
+    "id": "ai-art-path",
+    "title": "AI绘画学习路径",
+    "description": "从AI绘画入门到专业创作，掌握主流AI图像生成工具和技术",
+    "icon": "🎨",
+    "color": "#8B5CF6",
+    "targetAudience": "设计师、插画师、创意工作者",
+    "totalTime": "8-12周",
+    "stages": [
+      {
+        "level": "beginner",
+        "title": "初级：AI绘画入门",
+        "subtitle": "认识AI绘画工具和基础概念",
+        "description": "了解AI绘画的基本原理，学会使用对话式AI绘画工具。这个阶段让你快速上手，生成属于自己的第一幅AI艺术作品。",
+        "estimatedTime": "1-2周",
+        "goals": [
+          "了解AI绘画的基本原理和发展历程",
+          "掌握DALL-E 3/即梦的对话式绘画方法",
+          "学会编写有效的图像提示词",
+          "理解基础的艺术风格和构图概念"
+        ],
+        "toolIds": ["dalle3", "dreamina", "midjourney"],
+        "resourceFocus": "AI绘画入门教程 + 提示词基础"
+      },
+      {
+        "level": "intermediate",
+        "title": "中级：技能精进",
+        "subtitle": "掌握Midjourney高级技巧",
+        "description": "深入学习Midjourney的参数系统、风格化控制和高级提示词技巧。开始探索Stable Diffusion WebUI的使用方法。",
+        "estimatedTime": "3-4周",
+        "goals": [
+          "精通Midjourney参数系统（--ar, --stylize, --chaos等）",
+          "掌握高级提示词构造技巧（权重、混合、参考图）",
+          "学会使用Stable Diffusion WebUI进行本地生成",
+          "能够根据不同场景选择合适的AI绘画工具"
+        ],
+        "toolIds": ["midjourney", "stable-diffusion", "dalle3"],
+        "resourceFocus": "Midjourney进阶教程 + SD WebUI入门 + 风格探索"
+      },
+      {
+        "level": "advanced",
+        "title": "高级：专业创作",
+        "subtitle": "ComfyUI工作流与创作体系",
+        "description": "掌握ComfyUI节点式工作流，构建复杂的AI图像生成流水线。学习模型微调、ControlNet精细控制和批量生产方法。",
+        "estimatedTime": "4-6周",
+        "goals": [
+          "掌握ComfyUI节点式工作流设计与优化",
+          "学会使用ControlNet进行精确构图控制",
+          "理解LoRA/DreamBooth等模型微调技术",
+          "建立个人AI绘画风格体系和工作流模板"
+        ],
+        "toolIds": ["comfyui", "stable-diffusion", "midjourney"],
+        "resourceFocus": "ComfyUI工作流设计 + 模型微调 + 专业创作流程"
+      }
+    ]
+  },
+  {
+    "id": "ai-coding-path",
+    "title": "AI编程学习路径",
+    "description": "从AI代码补全到智能开发，成为AI时代的高效开发者",
+    "icon": "💻",
+    "color": "#10B981",
+    "targetAudience": "开发者、编程学习者、技术团队",
+    "totalTime": "4-8周",
+    "stages": [
+      {
+        "level": "beginner",
+        "title": "初级：AI编程入门",
+        "subtitle": "安装和配置AI编程工具",
+        "description": "了解主流AI编程工具，安装配置GitHub Copilot和国产AI编程助手。学会利用AI辅助完成日常编码任务，大幅提升基础编码效率。",
+        "estimatedTime": "1-2周",
+        "goals": [
+          "安装配置GitHub Copilot和其他AI编程助手",
+          "掌握AI代码补全和注释生成的基本用法",
+          "学会用自然语言描述需求让AI生成代码",
+          "理解AI编程工具的适用场景和局限性"
+        ],
+        "toolIds": ["github-copilot", "codebuddy", "tongyi-lingma"],
+        "resourceFocus": "工具安装教程 + 基础用法 + 最佳实践"
+      },
+      {
+        "level": "intermediate",
+        "title": "中级：效率飞跃",
+        "subtitle": "Cursor编辑器深度使用",
+        "description": "迁移到AI原生的Cursor编辑器，掌握多文件编辑、代码审查、重构等高级功能。让AI成为你的结对编程伙伴。",
+        "estimatedTime": "2-3周",
+        "goals": [
+          "熟练掌握Cursor编辑器的核心功能和快捷键",
+          "学会使用对话式编程和行内编辑",
+          "掌握AI辅助的代码审查和重构技巧",
+          "能用AI快速生成测试用例和文档"
+        ],
+        "toolIds": ["cursor", "github-copilot"],
+        "resourceFocus": "Cursor深度教程 + 结对编程实践 + 代码质量提升"
+      },
+      {
+        "level": "advanced",
+        "title": "高级：Agent模式",
+        "subtitle": "AI自主编程与项目构建",
+        "description": "掌握Cursor的Agent模式，让AI能够理解完整项目上下文，自主完成复杂任务。建立AI辅助的完整开发工作流。",
+        "estimatedTime": "3-4周",
+        "goals": [
+          "精通Cursor Agent模式的自主编程能力",
+          "学会设计AI友好的项目结构和代码规范",
+          "掌握多工具协同（AI编辑器+终端+调试器）",
+          "建立AI辅助的完整开发流程和质量标准"
+        ],
+        "toolIds": ["cursor", "github-copilot"],
+        "resourceFocus": "Agent模式实战 + 项目级AI开发 + 工程化实践"
+      }
+    ]
+  },
+  {
+    "id": "ai-video-path",
+    "title": "AI视频学习路径",
+    "description": "从AI视频剪辑到智能创作，掌握AI赋能的全流程视频制作",
+    "icon": "🎬",
+    "color": "#F59E0B",
+    "targetAudience": "视频创作者、自媒体运营、短视频从业者",
+    "totalTime": "5-8周",
+    "stages": [
+      {
+        "level": "beginner",
+        "title": "初级：智能剪辑入门",
+        "subtitle": "掌握AI视频剪辑工具",
+        "description": "学会使用剪映的AI功能进行智能视频剪辑，包括AI字幕、AI配音、AI调色等。快速制作专业水准的短视频内容。",
+        "estimatedTime": "1-2周",
+        "goals": [
+          "掌握剪映AI智能字幕和配音功能",
+          "学会使用AI调色和美颜效果",
+          "能利用AI模板快速出片",
+          "了解短视频平台的发布和运营策略"
+        ],
+        "toolIds": ["jianying-ai", "suno"],
+        "resourceFocus": "剪映AI功能教程 + 短视频制作流程"
+      },
+      {
+        "level": "intermediate",
+        "title": "中级：AI视频生成",
+        "subtitle": "探索AI视频生成技术",
+        "description": "学习使用Runway等专业AI视频工具，掌握文生视频、图生视频和视频编辑技术。开始创作AI生成的视频内容。",
+        "estimatedTime": "2-3周",
+        "goals": [
+          "掌握Runway的文生视频和图生视频功能",
+          "学会使用AI进行视频风格转换和特效处理",
+          "能够混合使用传统剪辑和AI生成内容",
+          "理解AI视频生成的技术原理和创意边界"
+        ],
+        "toolIds": ["runway", "jianying-ai", "suno"],
+        "resourceFocus": "Runway教程 + AI视频生成技巧 + 创意实践"
+      },
+      {
+        "level": "advanced",
+        "title": "高级：专业创作体系",
+        "subtitle": "构建全流程AI视频制作流水线",
+        "description": "整合多种AI工具构建完整视频制作流程。从脚本写作、画面生成、配音配乐到后期剪辑，实现端到端的AI辅助创作。",
+        "estimatedTime": "3-4周",
+        "goals": [
+          "建立AI视频制作的全流程工作流",
+          "掌握多工具协同（AI绘画+视频生成+音乐+剪辑）",
+          "学会AI数字人和虚拟主播的制作方法",
+          "能够独立完成高质量AI视频项目的策划和制作"
+        ],
+        "toolIds": ["runway", "jianying-ai", "suno", "midjourney"],
+        "resourceFocus": "全流程工作流 + 数字人制作 + 商业项目实战"
+      }
+    ]
+  }
+]

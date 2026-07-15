@@ -1,0 +1,987 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<meta name="description" content="AI学堂 - 系统学习AI工具的导航平台"/>
+<title>AI学堂 - 系统学习AI工具</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+tailwind.config = {
+  theme: {
+    extend: {
+      colors: { 'brand-blue': { 50:'#eff6ff',100:'#dbeafe',200:'#bfdbfe',300:'#93c5fd',400:'#60a5fa',500:'#3b82f6',600:'#2563eb',700:'#1d4ed8',800:'#1e40af',900:'#1e3a8a' }},
+      animation: { 'fade-in': 'fadeIn 0.5s ease-out', 'slide-down': 'slideDown 0.3s ease-out' },
+      keyframes: { fadeIn: { '0%':{opacity:0,transform:'translateY(10px)'}, '100%':{opacity:1,transform:'translateY(0)'} }, slideDown: { '0%':{opacity:0,transform:'translateY(-10px)'}, '100%':{opacity:1,transform:'translateY(0)'} } }
+    }
+  }
+}
+</script>
+<script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<!-- No Babel needed - using React.createElement directly -->
+<style>
+*,::before,::after{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,'Noto Sans',sans-serif;-webkit-font-smoothing:antialiased}
+#root{min-height:100vh;display:flex;flex-direction:column}
+.line-clamp-2{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.line-clamp-3{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+</style>
+</head>
+<body><div id="root"></div></body>
+<script>
+const { useState, useEffect, useMemo, useCallback, createContext, useContext, useRef } = React;
+
+// ─── Data ───────────────────────────────────────────────
+const TOOLS = [{id:"chatgpt",name:"ChatGPT",icon:"🤖",vendor:"OpenAI",category:"text-generation",difficulty:"beginner",shortDescription:"全球领先的通用AI对话助手，支持文本生成、代码编写、分析推理等多种任务",longDescription:"ChatGPT是OpenAI基于GPT系列大语言模型开发的对话式AI助手。它能够理解并生成自然语言，支持多轮对话、上下文记忆，可用于写作辅助、代码生成、数据分析、翻译等多种场景。最新版本支持图像理解、文件上传、联网搜索等高级功能。",features:["多轮对话与上下文理解","代码生成与调试","文档分析与总结","多语言翻译","图像理解与识别","联网搜索"],tags:["对话","写作","编程","分析"],officialDocs:"https://platform.openai.com/docs",website:"https://chat.openai.com",isFree:true,popularity:99,releaseDate:"2022-11",resources:[{id:"r1",type:"video",title:"ChatGPT零基础入门完整教程",source:"bilibili",url:"https://www.bilibili.com/video/BV1Wy421h7C6",bvid:"BV1Wy421h7C6",duration:"45:00",difficulty:"beginner"},{id:"r2",type:"video",title:"ChatGPT高级提示词工程完全指南",source:"bilibili",url:"https://www.bilibili.com/video/BV1s84y1F7wy",bvid:"BV1s84y1F7wy",duration:"32:00",difficulty:"advanced"},{id:"r3",type:"video",title:"ChatGPT实战：用AI提升工作效率10倍",source:"bilibili",url:"https://www.bilibili.com/video/BV1bh4y1u74w",bvid:"BV1bh4y1u74w",duration:"28:00",difficulty:"intermediate"},{id:"r4",type:"doc",title:"OpenAI官方快速入门指南",source:"official",url:"https://platform.openai.com/docs/quickstart",difficulty:"beginner"}]},{id:"claude",name:"Claude",icon:"🧠",vendor:"Anthropic",category:"text-generation",difficulty:"beginner",shortDescription:"擅长长文本理解与深度写作，提供安全可靠的AI对话体验",longDescription:"Claude是由Anthropic公司开发的AI助手，以安全性、准确性和长文本处理能力著称。Claude支持超长上下文（最高200K tokens），在写作质量、推理深度和安全性方面表现优异。",features:["超长上下文处理","深度推理与分析","高质量长文写作","代码辅助","多语言支持","安全对话"],tags:["写作","分析","长文本","研究"],officialDocs:"https://docs.anthropic.com",website:"https://claude.ai",isFree:true,popularity:92,releaseDate:"2023-03",resources:[{id:"c1",type:"video",title:"Claude完整使用教程",source:"bilibili",url:"https://www.bilibili.com/video/BV1Qq421A7tx",bvid:"BV1Qq421A7tx",duration:"35:00",difficulty:"beginner"},{id:"c2",type:"video",title:"Claude高阶玩法：长文本分析与学术写作",source:"bilibili",url:"https://www.bilibili.com/video/BV1uK4y1U7nP",bvid:"BV1uK4y1U7nP",duration:"25:00",difficulty:"intermediate"},{id:"c3",type:"doc",title:"Anthropic官方文档",source:"official",url:"https://docs.anthropic.com/en/docs",difficulty:"intermediate"}]},{id:"deepseek",name:"DeepSeek",icon:"🔍",vendor:"深度求索",category:"text-generation",difficulty:"beginner",shortDescription:"国产高性能开源大模型，推理能力出色，性价比极高",longDescription:"DeepSeek由深度求索公司开发，是国内领先的开源大语言模型。在数学推理和代码生成方面达到国际顶尖水平。模型支持128K上下文，在中文理解和生成方面表现出色。",features:["数学推理能力突出","高质量代码生成","128K上下文","开源可部署","中文理解力强","免费使用"],tags:["推理","编程","开源","国产"],officialDocs:"https://platform.deepseek.com/docs",website:"https://chat.deepseek.com",isFree:true,popularity:95,releaseDate:"2024-01",resources:[{id:"d1",type:"video",title:"DeepSeek从入门到精通",source:"bilibili",url:"https://www.bilibili.com/video/BV1eA4m1L7bF",bvid:"BV1eA4m1L7bF",duration:"40:00",difficulty:"beginner"},{id:"d2",type:"video",title:"DeepSeek本地部署完整教程",source:"bilibili",url:"https://www.bilibili.com/video/BV1UT421D7Rk",bvid:"BV1UT421D7Rk",duration:"50:00",difficulty:"advanced"}]},{id:"kimi",name:"Kimi",icon:"🌙",vendor:"月之暗面",category:"text-generation",difficulty:"beginner",shortDescription:"超长上下文AI助手，支持200万字记忆，擅长文档分析和深度阅读",longDescription:"Kimi由月之暗面开发，以其惊人的200万字超长上下文能力著称。在中文长文本处理方面处于全球领先地位，擅长文档摘要、论文分析、合同审查等场景。",features:["200万字超长上下文","文档深度分析","论文阅读与总结","联网搜索","文件上传与处理","中文写作优化"],tags:["长文本","文档分析","阅读","国产"],officialDocs:"https://kimi.moonshot.cn",website:"https://kimi.moonshot.cn",isFree:true,popularity:90,releaseDate:"2023-10",resources:[{id:"k1",type:"video",title:"Kimi使用教程：200万字长文本处理实战",source:"bilibili",url:"https://www.bilibili.com/video/BV1Hb421Y7Nh",bvid:"BV1Hb421Y7Nh",duration:"30:00",difficulty:"beginner"},{id:"k2",type:"video",title:"Kimi论文阅读与学术写作指南",source:"bilibili",url:"https://www.bilibili.com/video/BV19t421K79S",bvid:"BV19t421K79S",duration:"22:00",difficulty:"intermediate"}]},{id:"doubao",name:"豆包",icon:"🫘",vendor:"字节跳动",category:"text-generation",difficulty:"beginner",shortDescription:"字节跳动推出的日常AI助手，中文对话体验出色，功能全面免费",longDescription:"豆包是字节跳动推出的AI对话助手，支持文字对话、语音输入、图像生成等多种交互方式。完全免费使用，移动端体验尤其出色，是国内用户量最大的AI助手产品之一。",features:["多模态交互","中文对话流畅自然","内置AI绘画功能","移动端体验优秀","完全免费","内容生态丰富"],tags:["对话","多模态","免费","国产"],officialDocs:"https://www.doubao.com",website:"https://www.doubao.com",isFree:true,popularity:94,releaseDate:"2023-08",resources:[{id:"db1",type:"video",title:"豆包AI全面评测",source:"bilibili",url:"https://www.bilibili.com/video/BV1Gw411v7uF",bvid:"BV1Gw411v7uF",duration:"20:00",difficulty:"beginner"},{id:"db2",type:"video",title:"豆包AI+飞书：打造AI办公工作流",source:"bilibili",url:"https://www.bilibili.com/video/BV1Fb421Y7Kp",bvid:"BV1Fb421Y7Kp",duration:"28:00",difficulty:"intermediate"}]},{id:"midjourney",name:"Midjourney",icon:"🎨",vendor:"Midjourney",category:"image-processing",difficulty:"intermediate",shortDescription:"艺术风格AI图像生成标杆，以惊人的美学品质引领AI绘画潮流",longDescription:"Midjourney是AI图像生成领域的标杆产品，以其卓越的艺术美学品质闻名。通过Discord平台提供服务，V6版本在图像质量、真实感和细节表现方面达到了前所未有的高度。",features:["卓越的艺术美学品质","多样化的艺术风格","高分辨率输出","角色一致性","图像变体和融合","活跃的社区生态"],tags:["绘画","设计","艺术","创意"],officialDocs:"https://docs.midjourney.com",website:"https://www.midjourney.com",isFree:false,popularity:97,releaseDate:"2022-07",resources:[{id:"mj1",type:"video",title:"Midjourney从零到精通：AI绘画完全指南",source:"bilibili",url:"https://www.bilibili.com/video/BV1eM411L7Qr",bvid:"BV1eM411L7Qr",duration:"60:00",difficulty:"beginner"},{id:"mj2",type:"video",title:"Midjourney高级参数与风格化技巧",source:"bilibili",url:"https://www.bilibili.com/video/BV17x4y1S7dN",bvid:"BV17x4y1S7dN",duration:"35:00",difficulty:"advanced"},{id:"mj3",type:"doc",title:"Midjourney官方提示词指南",source:"official",url:"https://docs.midjourney.com/docs/prompts",difficulty:"intermediate"}]},{id:"stable-diffusion",name:"Stable Diffusion",icon:"🖼️",vendor:"Stability AI",category:"image-processing",difficulty:"advanced",shortDescription:"最流行的开源AI图像生成模型，支持本地部署和高度自定义",longDescription:"Stable Diffusion是Stability AI开发的开源图像生成模型。完全开源可本地部署运行，支持各种自定义插件和模型微调。配合ComfyUI等工具可构建复杂的AI图像生成工作流。",features:["完全开源可部署","支持模型微调和定制","丰富的社区模型生态","ControlNet精细控制","Inpainting/Outpainting","隐私数据本地处理"],tags:["开源","绘画","本地部署","自定义"],officialDocs:"https://stability.ai/docs",website:"https://stability.ai",isFree:true,popularity:93,releaseDate:"2022-08",resources:[{id:"sd1",type:"video",title:"Stable Diffusion WebUI完整安装与入门教程",source:"bilibili",url:"https://www.bilibili.com/video/BV1fs4y1W79k",bvid:"BV1fs4y1W79k",duration:"55:00",difficulty:"beginner"},{id:"sd2",type:"video",title:"Stable Diffusion ControlNet完全指南",source:"bilibili",url:"https://www.bilibili.com/video/BV1Ju4y1a7aE",bvid:"BV1Ju4y1a7aE",duration:"42:00",difficulty:"advanced"},{id:"sd3",type:"doc",title:"SD官方技术文档",source:"official",url:"https://huggingface.co/docs/diffusers/index",difficulty:"advanced"}]},{id:"comfyui",name:"ComfyUI",icon:"🔧",vendor:"开源社区",category:"image-processing",difficulty:"advanced",shortDescription:"节点式AI图像生成工作流工具，灵活强大的可视化AI创作平台",longDescription:"ComfyUI是一个基于节点的AI图像生成工作流工具，通过拖拽和连接节点构建复杂的图像生成流程。社区贡献了大量高质量的工作流模板。",features:["可视化节点式工作流","高度灵活的流程定制","社区工作流模板分享","支持所有主流SD模型","批量生成与自动化","视频生成支持"],tags:["工作流","节点","高级","定制"],officialDocs:"https://docs.comfy.org",website:"https://github.com/comfyanonymous/ComfyUI",isFree:true,popularity:85,releaseDate:"2023-01",resources:[{id:"cf1",type:"video",title:"ComfyUI从零开始：AI绘画工作流入门",source:"bilibili",url:"https://www.bilibili.com/video/BV1Uh4y1T7Bm",bvid:"BV1Uh4y1T7Bm",duration:"48:00",difficulty:"beginner"},{id:"cf2",type:"video",title:"ComfyUI进阶：构建高效AI绘画工作流",source:"bilibili",url:"https://www.bilibili.com/video/BV1Mb421a7LK",bvid:"BV1Mb421a7LK",duration:"38:00",difficulty:"advanced"}]},{id:"dalle3",name:"DALL-E 3",icon:"🖌️",vendor:"OpenAI",category:"image-processing",difficulty:"beginner",shortDescription:"对话式AI图像生成，自然语言理解出色，上手极其简单",longDescription:"DALL-E 3深度集成在ChatGPT中。最大特点是出色的自然语言理解能力——用户只需用日常语言描述画面就能生成高质量图像。是入门AI绘画的最佳选择之一。",features:["自然语言精准理解","对话式图像生成","高质量细节呈现","文字渲染能力","安全内容过滤","与ChatGPT深度集成"],tags:["对话式","易用","精准","绘画"],officialDocs:"https://platform.openai.com/docs/guides/images",website:"https://openai.com/dall-e-3",isFree:false,popularity:88,releaseDate:"2023-10",resources:[{id:"de1",type:"video",title:"DALL-E 3完整使用指南",source:"bilibili",url:"https://www.bilibili.com/video/BV1N94y1q72H",bvid:"BV1N94y1q72H",duration:"25:00",difficulty:"beginner"},{id:"de2",type:"video",title:"DALL-E 3进阶技巧：精准控制AI出图",source:"bilibili",url:"https://www.bilibili.com/video/BV1ew411N7ET",bvid:"BV1ew411N7ET",duration:"20:00",difficulty:"intermediate"}]},{id:"dreamina",name:"即梦Dreamina",icon:"✨",vendor:"字节跳动",category:"image-processing",difficulty:"beginner",shortDescription:"字节出品的国产AI图像生成工具，中文友好，免费易用",longDescription:"即梦（Dreamina）是字节跳动推出的AI图像和视频生成平台，支持文生图、图生图、AI视频生成等功能。完全免费使用，对中文提示词的理解能力尤其出色。",features:["中文提示词优化","文生图/图生图","AI视频生成","丰富风格模板","完全免费","与抖音生态整合"],tags:["国产","免费","易用","绘画"],officialDocs:"https://dreamina.jianying.com",website:"https://dreamina.jianying.com",isFree:true,popularity:87,releaseDate:"2024-01",resources:[{id:"dr1",type:"video",title:"即梦Dreamina上手教程",source:"bilibili",url:"https://www.bilibili.com/video/BV18q421w7KL",bvid:"BV18q421w7KL",duration:"18:00",difficulty:"beginner"},{id:"dr2",type:"video",title:"即梦AI视频生成：把图片变成动态视频",source:"bilibili",url:"https://www.bilibili.com/video/BV1bT42127Bw",bvid:"BV1bT42127Bw",duration:"22:00",difficulty:"intermediate"}]},{id:"github-copilot",name:"GitHub Copilot",icon:"👨‍💻",vendor:"GitHub/微软",category:"code-assistant",difficulty:"beginner",shortDescription:"最强IDE代码补全工具，深度集成开发环境，大幅提升编码效率",longDescription:"GitHub Copilot是由GitHub和OpenAI联合推出的AI编程助手。最新版本支持多文件编辑、Agent模式等高级功能，是全球最受欢迎的AI编程工具。",features:["智能代码自动补全","多语言支持","注释生成代码","测试用例生成","代码解释与重构","Agent模式多文件编辑"],tags:["编程","IDE","代码补全","效率"],officialDocs:"https://docs.github.com/en/copilot",website:"https://github.com/features/copilot",isFree:false,popularity:98,releaseDate:"2022-06",resources:[{id:"gc1",type:"video",title:"GitHub Copilot完整教程",source:"bilibili",url:"https://www.bilibili.com/video/BV1nM4y1m7XG",bvid:"BV1nM4y1m7XG",duration:"35:00",difficulty:"beginner"},{id:"gc2",type:"video",title:"Copilot高级技巧：让AI写出更好的代码",source:"bilibili",url:"https://www.bilibili.com/video/BV1hN41157Z5",bvid:"BV1hN41157Z5",duration:"28:00",difficulty:"intermediate"},{id:"gc3",type:"doc",title:"GitHub Copilot官方文档",source:"official",url:"https://docs.github.com/en/copilot/getting-started-with-github-copilot",difficulty:"beginner"}]},{id:"cursor",name:"Cursor",icon:"🖱️",vendor:"Anysphere",category:"code-assistant",difficulty:"intermediate",shortDescription:"AI原生代码编辑器，重新定义编程体验，上下文理解能力出众",longDescription:"Cursor是基于VS Code深度改造的AI原生代码编辑器，能够理解整个代码库的上下文，支持多文件编辑、智能对话、代码审查等功能。是目前最受欢迎的AI编程工具之一。",features:["全代码库上下文理解","Agent模式自主编程","多文件同时编辑","智能对话与问答","代码审查与优化","终端命令自动执行"],tags:["编程","编辑器","Agent","效率"],officialDocs:"https://docs.cursor.com",website:"https://cursor.com",isFree:true,popularity:96,releaseDate:"2023-08",resources:[{id:"cs1",type:"video",title:"Cursor上手指南：AI编程编辑器新体验",source:"bilibili",url:"https://www.bilibili.com/video/BV1cb421h7Sv",bvid:"BV1cb421h7Sv",duration:"32:00",difficulty:"beginner"},{id:"cs2",type:"video",title:"Cursor Agent模式实战",source:"bilibili",url:"https://www.bilibili.com/video/BV1Mp4y1m7aG",bvid:"BV1Mp4y1m7aG",duration:"40:00",difficulty:"advanced"}]},{id:"codebuddy",name:"CodeBuddy",icon:"🤝",vendor:"腾讯",category:"code-assistant",difficulty:"beginner",shortDescription:"腾讯推出的AI编程助手，深度理解中文需求，覆盖研发全流程",longDescription:"CodeBuddy是腾讯推出的AI智能编程助手，定位为开发者的AI搭档。深度集成在腾讯云开发环境中，在微信小程序、前端开发和企业级应用开发方面有独特优势。",features:["中文需求理解精准","全流程研发支持","微信小程序开发优化","代码质量审查","多语言框架支持","腾讯云生态集成"],tags:["编程","国产","中文","腾讯"],officialDocs:"https://copilot.tencent.com/docs",website:"https://copilot.tencent.com",isFree:true,popularity:80,releaseDate:"2024-06",resources:[{id:"cb1",type:"video",title:"CodeBuddy使用教程",source:"bilibili",url:"https://www.bilibili.com/video/BV17x4y1S7dN",bvid:"BV17x4y1S7dN",duration:"25:00",difficulty:"beginner"}]},{id:"tongyi-lingma",name:"通义灵码",icon:"💡",vendor:"阿里",category:"code-assistant",difficulty:"beginner",shortDescription:"阿里推出的免费AI编程助手，支持多种IDE和编程语言",longDescription:"通义灵码是阿里巴巴推出的AI编程助手，基于通义大模型打造。免费向开发者开放，在Java和前端开发方面表现突出，特别适合国内开发者的编程习惯和场景。",features:["支持主流IDE","Java/前端开发优化","代码解释与诊断","免费使用","中文技术文档理解","代码翻译"],tags:["编程","免费","国产","Java"],officialDocs:"https://help.aliyun.com/document_detail/2590615.html",website:"https://tongyi.aliyun.com/lingma",isFree:true,popularity:82,releaseDate:"2023-11",resources:[{id:"tl1",type:"video",title:"通义灵码安装与使用教程",source:"bilibili",url:"https://www.bilibili.com/video/BV1f94y1n7dN",bvid:"BV1f94y1n7dN",duration:"20:00",difficulty:"beginner"}]},{id:"runway",name:"Runway",icon:"🎬",vendor:"Runway",category:"audio-video",difficulty:"intermediate",shortDescription:"专业级AI视频生成与编辑平台，引领AI视频创作浪潮",longDescription:"Runway是全球领先的AI视频创作平台，提供从文生视频、图生视频到视频编辑的全套AI工具。是众多视频创作者、广告公司和电影制作人的首选AI视频工具。",features:["文生视频/图生视频","高画质长视频生成","视频风格转换","专业编辑工具集","团队协作功能","API接口开放"],tags:["视频","创作","编辑","专业"],officialDocs:"https://docs.runwayml.com",website:"https://runwayml.com",isFree:false,popularity:90,releaseDate:"2023-03",resources:[{id:"rw1",type:"video",title:"Runway Gen-3完整教程",source:"bilibili",url:"https://www.bilibili.com/video/BV1Yy411e7SF",bvid:"BV1Yy411e7SF",duration:"38:00",difficulty:"beginner"},{id:"rw2",type:"video",title:"Runway专业视频编辑功能详解",source:"bilibili",url:"https://www.bilibili.com/video/BV1Si421S7Dn",bvid:"BV1Si421S7Dn",duration:"30:00",difficulty:"intermediate"}]},{id:"suno",name:"Suno",icon:"🎵",vendor:"Suno",category:"audio-video",difficulty:"beginner",shortDescription:"AI音乐生成神器，一键创作完整歌曲，让音乐创作零门槛",longDescription:"Suno是当前最热门的AI音乐生成工具，能够根据文字描述或歌词自动创作完整的歌曲。彻底降低了音乐创作的门槛。",features:["文字描述生成音乐","歌词配乐","多种音乐风格","完整歌曲（含人声）","快速生成","可下载分享"],tags:["音乐","创作","歌曲","免费"],officialDocs:"https://suno.com",website:"https://suno.com",isFree:true,popularity:91,releaseDate:"2023-12",resources:[{id:"su1",type:"video",title:"Suno AI音乐生成完整教程",source:"bilibili",url:"https://www.bilibili.com/video/BV1Vt421578Q",bvid:"BV1Vt421578Q",duration:"25:00",difficulty:"beginner"},{id:"su2",type:"video",title:"Suno进阶技巧",source:"bilibili",url:"https://www.bilibili.com/video/BV1hm421u7vY",bvid:"BV1hm421u7vY",duration:"22:00",difficulty:"intermediate"}]},{id:"jianying-ai",name:"剪映AI",icon:"✂️",vendor:"字节跳动",category:"audio-video",difficulty:"beginner",shortDescription:"国民级视频剪辑工具，AI功能强大，一键智能剪辑出片",longDescription:"剪映是字节跳动推出的国民级视频剪辑工具，AI功能在行业内处于领先地位。AI智能字幕、AI配音、AI调色、AI美颜、AI数字人等创新功能一应俱全。",features:["AI智能字幕生成","AI语音合成配音","AI调色与美颜","AI数字人播报","AI视频模板","一键智能剪辑"],tags:["视频","剪辑","字幕","国产"],officialDocs:"https://www.capcut.cn",website:"https://www.capcut.cn",isFree:true,popularity:95,releaseDate:"2020-05",resources:[{id:"jy1",type:"video",title:"剪映AI功能全解析",source:"bilibili",url:"https://www.bilibili.com/video/BV12T421m7dK",bvid:"BV12T421m7dK",duration:"30:00",difficulty:"beginner"},{id:"jy2",type:"video",title:"剪映AI数字人制作",source:"bilibili",url:"https://www.bilibili.com/video/BV1aN4y1U7Fz",bvid:"BV1aN4y1U7Fz",duration:"25:00",difficulty:"intermediate"}]},{id:"notion-ai",name:"Notion AI",icon:"📝",vendor:"Notion",category:"productivity",difficulty:"beginner",shortDescription:"文档协作与AI写作的完美结合，让知识管理更智能",longDescription:"Notion AI是集成在Notion文档协作平台中的AI助手，支持在文档中直接调用AI进行写作、总结、翻译、头脑风暴等操作。正在重新定义团队协作的方式。",features:["文档内AI写作辅助","智能总结与提取","多语言翻译","头脑风暴与创意生成","代码解释与生成","数据库AI分析"],tags:["文档","写作","协作","效率"],officialDocs:"https://www.notion.so/help/guides/category/ai",website:"https://www.notion.so/product/ai",isFree:false,popularity:86,releaseDate:"2023-02",resources:[{id:"n1",type:"video",title:"Notion AI完全指南",source:"bilibili",url:"https://www.bilibili.com/video/BV1oN411H7Gk",bvid:"BV1oN411H7Gk",duration:"28:00",difficulty:"beginner"},{id:"n2",type:"video",title:"Notion AI+自动化：打造高效知识管理工作流",source:"bilibili",url:"https://www.bilibili.com/video/BV1Dp421U7hn",bvid:"BV1Dp421U7hn",duration:"35:00",difficulty:"intermediate"}]},{id:"gamma",name:"Gamma",icon:"📊",vendor:"Gamma",category:"productivity",difficulty:"beginner",shortDescription:"AI一键生成精美演示文稿，让PPT制作从小时缩短到分钟",longDescription:"Gamma是一款革命性的AI演示文稿生成工具。用户只需输入一个主题，就能自动生成设计精美、内容丰富的演示文稿。特别适合需要快速产出高质量演示内容的场景。",features:["AI一键生成演示文稿","精美设计自动排版","在线演示与分享","团队实时协作","多种模板和主题","支持嵌入多媒体"],tags:["PPT","演示","设计","效率"],officialDocs:"https://gamma.app/docs",website:"https://gamma.app",isFree:true,popularity:84,releaseDate:"2023-06",resources:[{id:"g1",type:"video",title:"Gamma使用教程：AI帮你10秒做出精美PPT",source:"bilibili",url:"https://www.bilibili.com/video/BV1FH4y1J7Jk",bvid:"BV1FH4y1J7Jk",duration:"18:00",difficulty:"beginner"},{id:"g2",type:"video",title:"Gamma进阶玩法",source:"bilibili",url:"https://www.bilibili.com/video/BV1r4421D7Pk",bvid:"BV1r4421D7Pk",duration:"20:00",difficulty:"intermediate"}]},{id:"perplexity",name:"Perplexity",icon:"🔎",vendor:"Perplexity",category:"productivity",difficulty:"beginner",shortDescription:"AI对话式搜索引擎，实时联网获取信息并标注来源",longDescription:"Perplexity是一款革命性的AI搜索引擎，将传统搜索与AI对话结合，直接回答用户的问题并明确标注信息来源。正在改变人们获取信息的方式。",features:["对话式精准搜索","信息来源标注","实时联网查询","学术论文检索","多语言搜索结果","搜索历史管理"],tags:["搜索","研究","信息","效率"],officialDocs:"https://docs.perplexity.ai",website:"https://www.perplexity.ai",isFree:true,popularity:89,releaseDate:"2023-01",resources:[{id:"p1",type:"video",title:"Perplexity完全使用指南",source:"bilibili",url:"https://www.bilibili.com/video/BV1Nf421Z7Jr",bvid:"BV1Nf421Z7Jr",duration:"22:00",difficulty:"beginner"},{id:"p2",type:"video",title:"Perplexity学术研究技巧",source:"bilibili",url:"https://www.bilibili.com/video/BV1b94y1n7WN",bvid:"BV1b94y1n7WN",duration:"20:00",difficulty:"intermediate"}]}];
+
+const PATHS = [{id:"ai-writing-path",title:"AI写作学习路径",description:"从基础提示词到专业内容创作，系统掌握AI辅助写作的全流程技能",icon:"📝",color:"#3B82F6",targetAudience:"内容创作者、营销人员、自媒体作者",totalTime:"6-9周",stages:[{level:"beginner",title:"初级：基础认知",subtitle:"了解AI写作工具生态",description:"认识主流AI写作工具，掌握基本的对话技巧和提示词编写方法。",estimatedTime:"1-2周",goals:["了解主流AI写作工具的基本原理和使用场景","掌握ChatGPT/Claude/Kimi的基本对话技巧","学会编写清晰有效的简单提示词","能够用AI完成日常文本生成任务"],toolIds:["chatgpt","claude","kimi","doubao"]},{level:"intermediate",title:"中级：技能提升",subtitle:"结构化写作与提示词工程",description:"深入学习提示词工程，掌握结构化内容生成方法。",estimatedTime:"2-3周",goals:["掌握高级提示词工程技巧","能完成长文结构化创作","学会使用AI进行内容改写和润色","理解AI写作的局限性和质量控制"],toolIds:["chatgpt","claude","deepseek","notion-ai"]},{level:"advanced",title:"高级：专业应用",subtitle:"AI内容生产工作流",description:"构建完整的AI辅助内容生产流水线。",estimatedTime:"3-4周",goals:["建立个人AI写作工作流（SOP）","掌握多工具协同创作","实现批量内容生产与质量把控","能利用AI进行数据驱动的内容策略优化"],toolIds:["chatgpt","claude","notion-ai","gamma","perplexity"]}]},{id:"ai-art-path",title:"AI绘画学习路径",description:"从AI绘画入门到专业创作，掌握主流AI图像生成工具和技术",icon:"🎨",color:"#8B5CF6",targetAudience:"设计师、插画师、创意工作者",totalTime:"8-12周",stages:[{level:"beginner",title:"初级：AI绘画入门",subtitle:"认识AI绘画工具和基础概念",description:"了解AI绘画的基本原理，学会使用对话式AI绘画工具。",estimatedTime:"1-2周",goals:["了解AI绘画的基本原理","掌握DALL-E 3/即梦的对话式绘画方法","学会编写有效的图像提示词","理解基础的艺术风格和构图概念"],toolIds:["dalle3","dreamina","midjourney"]},{level:"intermediate",title:"中级：技能精进",subtitle:"掌握Midjourney高级技巧",description:"深入学习Midjourney的参数系统和高级提示词技巧，开始探索SD WebUI。",estimatedTime:"3-4周",goals:["精通Midjourney参数系统","掌握高级提示词构造技巧","学会使用Stable Diffusion WebUI","能够根据不同场景选择合适的工具"],toolIds:["midjourney","stable-diffusion","dalle3"]},{level:"advanced",title:"高级：专业创作",subtitle:"ComfyUI工作流与创作体系",description:"掌握ComfyUI节点式工作流，构建复杂的AI图像生成流水线。",estimatedTime:"4-6周",goals:["掌握ComfyUI节点式工作流设计","学会使用ControlNet精确控制","理解LoRA/DreamBooth等微调技术","建立个人AI绘画风格体系"],toolIds:["comfyui","stable-diffusion","midjourney"]}]},{id:"ai-coding-path",title:"AI编程学习路径",description:"从AI代码补全到智能开发，成为AI时代的高效开发者",icon:"💻",color:"#10B981",targetAudience:"开发者、编程学习者、技术团队",totalTime:"4-8周",stages:[{level:"beginner",title:"初级：AI编程入门",subtitle:"安装和配置AI编程工具",description:"了解主流AI编程工具，安装配置Copilot和国产AI编程助手。",estimatedTime:"1-2周",goals:["安装配置GitHub Copilot和AI编程助手","掌握AI代码补全和注释生成","学会用自然语言描述需求让AI生成代码","理解AI编程工具的适用场景"],toolIds:["github-copilot","codebuddy","tongyi-lingma"]},{level:"intermediate",title:"中级：效率飞跃",subtitle:"Cursor编辑器深度使用",description:"迁移到AI原生的Cursor编辑器，掌握多文件编辑、代码审查、重构等高级功能。",estimatedTime:"2-3周",goals:["熟练掌握Cursor编辑器的核心功能","学会使用对话式编程和行内编辑","掌握AI辅助的代码审查和重构","能用AI快速生成测试用例和文档"],toolIds:["cursor","github-copilot"]},{level:"advanced",title:"高级：Agent模式",subtitle:"AI自主编程与项目构建",description:"掌握Cursor的Agent模式，让AI能够理解完整项目上下文。",estimatedTime:"3-4周",goals:["精通Cursor Agent模式","学会设计AI友好的项目结构","掌握多工具协同","建立AI辅助的完整开发流程"],toolIds:["cursor","github-copilot"]}]},{id:"ai-video-path",title:"AI视频学习路径",description:"从AI视频剪辑到智能创作，掌握AI赋能的全流程视频制作",icon:"🎬",color:"#F59E0B",targetAudience:"视频创作者、自媒体运营、短视频从业者",totalTime:"5-8周",stages:[{level:"beginner",title:"初级：智能剪辑入门",subtitle:"掌握AI视频剪辑工具",description:"学会使用剪映的AI功能进行智能视频剪辑。",estimatedTime:"1-2周",goals:["掌握剪映AI智能字幕和配音功能","学会使用AI调色和美颜效果","能利用AI模板快速出片","了解短视频平台的发布和运营策略"],toolIds:["jianying-ai","suno"]},{level:"intermediate",title:"中级：AI视频生成",subtitle:"探索AI视频生成技术",description:"学习使用Runway等专业AI视频工具。",estimatedTime:"2-3周",goals:["掌握Runway的文生视频和图生视频功能","学会AI视频风格转换和特效处理","能够混合使用传统剪辑和AI生成内容","理解AI视频生成的技术原理"],toolIds:["runway","jianying-ai","suno"]},{level:"advanced",title:"高级：专业创作体系",subtitle:"构建全流程AI视频制作流水线",description:"整合多种AI工具构建完整视频制作流程。",estimatedTime:"3-4周",goals:["建立AI视频制作的全流程工作流","掌握多工具协同","学会AI数字人和虚拟主播制作","独立完成高质量AI视频项目"],toolIds:["runway","jianying-ai","suno","midjourney"]}]}];
+
+const CATEGORIES = {
+  'text-generation': { label:'文本生成', icon:'📝', color:'blue' },
+  'image-processing': { label:'图像处理', icon:'🎨', color:'purple' },
+  'code-assistant': { label:'代码辅助', icon:'💻', color:'green' },
+  'audio-video': { label:'音视频处理', icon:'🎬', color:'orange' },
+  'productivity': { label:'效率工具', icon:'⚡', color:'yellow' },
+};
+const DIFF_CFG = {
+  beginner:{label:'初级',color:'green',bg:'bg-green-100',text:'text-green-700'},
+  intermediate:{label:'中级',color:'blue',bg:'bg-blue-100',text:'text-blue-700'},
+  advanced:{label:'高级',color:'purple',bg:'bg-purple-100',text:'text-purple-700'},
+};
+const CAT_COLORS = {
+  'text-generation':{bg:'bg-blue-100',text:'text-blue-700',border:'border-blue-300'},
+  'image-processing':{bg:'bg-purple-100',text:'text-purple-700',border:'border-purple-300'},
+  'code-assistant':{bg:'bg-green-100',text:'text-green-700',border:'border-green-300'},
+  'audio-video':{bg:'bg-orange-100',text:'text-orange-700',border:'border-orange-300'},
+  'productivity':{bg:'bg-yellow-100',text:'text-yellow-700',border:'border-yellow-300'},
+};
+// Default data backup for reset
+const DEFAULT_TOOLS_BACKUP = JSON.parse(JSON.stringify(TOOLS));
+const DEFAULT_PATHS_BACKUP = JSON.parse(JSON.stringify(PATHS));
+
+// ─── Storage Layer ──────────────────────────────────────
+const STORAGE_KEY = 'ai-school-data';
+function loadData() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return null;
+    const d = JSON.parse(raw);
+    if (d.tools && d.paths) return d;
+    return null;
+  } catch(e) { return null; }
+}
+function saveData(data) { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); }
+function resetData() { localStorage.removeItem(STORAGE_KEY); }
+
+function useData() {
+  const [state, setState] = useState(() => {
+    const saved = loadData();
+    return { tools: saved ? saved.tools : TOOLS, paths: saved ? saved.paths : PATHS };
+  });
+  const save = useCallback((tools, paths) => {
+    setState({ tools, paths });
+    saveData({ tools, paths });
+  }, []);
+  const reset = useCallback(() => {
+    resetData();
+    setState({ tools: TOOLS, paths: PATHS });
+  }, []);
+  return { ...state, save, reset };
+}
+
+const DataContext = createContext(null);
+
+// Patch globals with saved data on init
+(function() {
+  const saved = loadData();
+  if (saved) {
+    TOOLS.length = 0; Array.prototype.push.apply(TOOLS, saved.tools);
+    PATHS.length = 0; Array.prototype.push.apply(PATHS, saved.paths);
+  }
+})();
+
+// ─── Router ─────────────────────────────────────────────
+function useRouter() {
+  const [page, setPage] = useState('home');
+  const [params, setParams] = useState({});
+  useEffect(() => {
+    function parse() {
+      const h = window.location.hash.replace(/^#\/?/,'') || 'home';
+      const [p, ...rest] = h.split('/');
+      const pr = {};
+      if (rest.length) pr.toolId = rest[0];
+      if (rest.length>1) pr.pathId = rest[1];
+      setPage(p);
+      setParams(pr);
+    }
+    parse();
+    window.addEventListener('hashchange', parse);
+    return () => window.removeEventListener('hashchange', parse);
+  }, []);
+  const nav = useCallback((p) => { window.location.hash = '#' + p; }, []);
+  return { page, params, nav };
+}
+
+// ─── Components ─────────────────────────────────────────
+function Badge({ children, bg, text }) {
+  return React.createElement('span', { className: `inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${bg} ${text}` }, children);
+}
+
+function Navbar({ nav }) {
+  const [open, setOpen] = useState(false);
+  const linkClass = "text-gray-600 hover:text-brand-blue-600 font-medium transition-colors";
+  const currentPath = window.location.hash.replace('#/','').split('/')[0] || 'home';
+  return React.createElement('nav', { className: 'bg-white/95 backdrop-blur-sm sticky top-0 z-50 border-b border-gray-100 shadow-sm' },
+    React.createElement('div', { className: 'max-w-7xl mx-auto px-4 sm:px-6 lg:px-8' },
+      React.createElement('div', { className: 'flex items-center justify-between h-16' },
+        React.createElement('a', { href:'#/', className: 'flex items-center gap-2 text-xl font-bold text-brand-blue-600' },
+          React.createElement('span', { className: 'w-8 h-8 bg-brand-blue-600 text-white rounded-lg flex items-center justify-center text-sm' }, 'AI'),
+          'AI学堂'
+        ),
+        React.createElement('div', { className: 'hidden md:flex items-center gap-8' },
+          React.createElement('a', { href:'#/', className: `${linkClass} ${currentPath==='home'?'text-brand-blue-600':''}` }, '首页'),
+          React.createElement('a', { href:'#/tools', className: `${linkClass} ${currentPath==='tools'?'text-brand-blue-600':''}` }, '工具库'),
+          React.createElement('a', { href:'#/paths', className: `${linkClass} ${currentPath==='paths'?'text-brand-blue-600':''}` }, '学习路径')
+        ),
+        React.createElement('button', { className: 'md:hidden p-2 text-gray-600', onClick: () => setOpen(!open) },
+          React.createElement('svg', { className: 'w-6 h-6', fill:'none', stroke:'currentColor', viewBox:'0 0 24 24' },
+            open
+              ? React.createElement('path', { strokeLinecap:'round', strokeLinejoin:'round', strokeWidth:2, d:'M6 18L18 6M6 6l12 12' })
+              : React.createElement('path', { strokeLinecap:'round', strokeLinejoin:'round', strokeWidth:2, d:'M4 6h16M4 12h16M4 18h16' })
+          )
+        )
+      ),
+      open && React.createElement('div', { className: 'md:hidden py-4 border-t border-gray-100 animate-slide-down' },
+        React.createElement('div', { className: 'flex flex-col gap-3' },
+          React.createElement('a', { href:'#/', className:`${linkClass} py-2`, onClick:()=>setOpen(false) }, '首页'),
+          React.createElement('a', { href:'#/tools', className:`${linkClass} py-2`, onClick:()=>setOpen(false) }, '工具库'),
+          React.createElement('a', { href:'#/paths', className:`${linkClass} py-2`, onClick:()=>setOpen(false) }, '学习路径')
+        )
+      )
+    )
+  );
+}
+
+function Footer() {
+  return React.createElement('footer', { className: 'bg-gray-50 border-t border-gray-200 mt-auto' },
+    React.createElement('div', { className: 'max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8' },
+      React.createElement('div', { className: 'flex flex-col md:flex-row justify-between items-center gap-4' },
+        React.createElement('div', { className: 'flex items-center gap-2 text-lg font-bold text-brand-blue-600' },
+          React.createElement('span', { className: 'w-7 h-7 bg-brand-blue-600 text-white rounded flex items-center justify-center text-xs' }, 'AI'),
+          'AI学堂'
+        ),
+        React.createElement('p', { className: 'text-sm text-gray-500' }, '© 2026 AI学堂 - 系统学习AI工具，点亮智能未来'),
+        React.createElement('a', { href: '#/admin', className: 'text-xs text-gray-400 hover:text-gray-600 transition-colors' }, '⚙️ 后台管理')
+      )
+    )
+  );
+}
+
+function ToolCard({ tool, nav }) {
+  const cat = CATEGORIES[tool.category] || {};
+  const diff = DIFF_CFG[tool.difficulty] || {};
+  return React.createElement('a', {
+    href: `#/tool/${tool.id}`,
+    className: 'block bg-white rounded-xl border border-gray-200 hover:border-brand-blue-300 hover:shadow-lg transition-all duration-300 overflow-hidden group animate-fade-in'
+  },
+    React.createElement('div', { className: 'p-5' },
+      React.createElement('div', { className: 'flex items-start gap-3 mb-3' },
+        React.createElement('span', { className: 'text-3xl flex-shrink-0' }, tool.icon),
+        React.createElement('div', { className: 'flex-1 min-w-0' },
+          React.createElement('h3', { className: 'font-bold text-gray-900 text-lg group-hover:text-brand-blue-600 transition-colors' }, tool.name),
+          React.createElement('p', { className: 'text-xs text-gray-500' }, tool.vendor)
+        )
+      ),
+      React.createElement('p', { className: 'text-sm text-gray-600 mb-3 line-clamp-2' }, tool.shortDescription),
+      React.createElement('div', { className: 'flex flex-wrap gap-1.5 mb-3' },
+        React.createElement(Badge, { bg: cat.bg || 'bg-gray-100', text: cat.text || 'text-gray-600' }, cat.icon + ' ' + (cat.label || '')),
+        React.createElement(Badge, { bg: diff.bg, text: diff.text }, diff.label),
+        !tool.isFree && React.createElement(Badge, { bg: 'bg-red-50', text: 'text-red-600' }, '付费')
+      ),
+      React.createElement('div', { className: 'flex flex-wrap gap-1' },
+        (tool.tags||[]).slice(0,3).map(t => React.createElement('span', { key:t, className:'text-xs text-gray-400 bg-gray-50 px-2 py-0.5 rounded' }, t))
+      )
+    )
+  );
+}
+
+function SearchBar({ value, onChange }) {
+  return React.createElement('div', { className: 'relative' },
+    React.createElement('svg', { className: 'absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400', fill:'none', stroke:'currentColor', viewBox:'0 0 24 24' },
+      React.createElement('path', { strokeLinecap:'round', strokeLinejoin:'round', strokeWidth:2, d:'M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z' })
+    ),
+    React.createElement('input', {
+      type: 'text',
+      value: value,
+      onChange: e => onChange(e.target.value),
+      placeholder: '搜索AI工具...',
+      className: 'w-full pl-10 pr-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-blue-500 focus:border-transparent text-gray-900 placeholder-gray-400'
+    })
+  );
+}
+
+// ─── Pages ──────────────────────────────────────────────
+function HomePage({ nav }) {
+  const popularTools = useMemo(() => [...TOOLS].sort((a,b) => b.popularity - a.popularity).slice(0,8), []);
+  return React.createElement('div', null,
+    // Hero
+    React.createElement('section', { className: 'bg-gradient-to-br from-brand-blue-50 via-white to-blue-50 py-16 md:py-24' },
+      React.createElement('div', { className: 'max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center' },
+        React.createElement('h1', { className: 'text-4xl md:text-5xl lg:text-6xl font-extrabold text-gray-900 mb-6' },
+          '系统学习AI工具，', React.createElement('span', { className: 'text-brand-blue-600' }, '点亮智能未来')
+        ),
+        React.createElement('p', { className: 'text-lg md:text-xl text-gray-600 max-w-3xl mx-auto mb-8' },
+          '收录20款主流AI工具，提供从入门到进阶的结构化学习路径，助你成为AI应用达人'
+        ),
+        React.createElement('div', { className: 'flex flex-col sm:flex-row gap-4 justify-center' },
+          React.createElement('a', { href:'#/tools', className: 'inline-flex items-center justify-center px-8 py-3 bg-brand-blue-600 text-white font-semibold rounded-xl hover:bg-brand-blue-700 transition-colors shadow-lg shadow-brand-blue-200' },
+            '浏览工具库', React.createElement('span', { className: 'ml-2' }, '→')
+          ),
+          React.createElement('a', { href:'#/paths', className: 'inline-flex items-center justify-center px-8 py-3 bg-white text-brand-blue-600 font-semibold rounded-xl border-2 border-brand-blue-200 hover:border-brand-blue-400 transition-colors' },
+            '查看学习路径'
+          )
+        )
+      )
+    ),
+    // Paths
+    React.createElement('section', { className: 'max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16' },
+      React.createElement('h2', { className: 'text-2xl md:text-3xl font-bold text-gray-900 mb-8 text-center' }, '推荐学习路径'),
+      React.createElement('div', { className: 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6' },
+        PATHS.map((path, i) => React.createElement('a', {
+          key: path.id,
+          href: `#/path/${path.id}`,
+          className: 'block bg-white rounded-xl border border-gray-200 p-6 hover:shadow-lg hover:border-brand-blue-200 transition-all duration-300 group',
+          style: { animation: `fadeIn 0.5s ease-out ${i*0.1}s both` }
+        },
+          React.createElement('span', { className: 'text-4xl mb-4 block' }, path.icon),
+          React.createElement('h3', { className: 'font-bold text-lg text-gray-900 mb-2 group-hover:text-brand-blue-600 transition-colors' }, path.title),
+          React.createElement('p', { className: 'text-sm text-gray-600 mb-3 line-clamp-2' }, path.description),
+          React.createElement('div', { className: 'flex items-center gap-2 text-xs text-gray-500' },
+            React.createElement('span', { className: 'px-2 py-0.5 rounded-full', style:{backgroundColor:path.color+'15', color:path.color} }, path.totalTime),
+            React.createElement('span', null, '·'),
+            React.createElement('span', null, '3个阶段')
+          )
+        ))
+      )
+    ),
+    // Featured tools
+    React.createElement('section', { className: 'bg-gray-50 py-16' },
+      React.createElement('div', { className: 'max-w-7xl mx-auto px-4 sm:px-6 lg:px-8' },
+        React.createElement('div', { className: 'flex items-center justify-between mb-8' },
+          React.createElement('h2', { className: 'text-2xl md:text-3xl font-bold text-gray-900' }, '热门AI工具'),
+          React.createElement('a', { href:'#/tools', className: 'text-brand-blue-600 hover:text-brand-blue-700 font-medium' }, '查看全部 →')
+        ),
+        React.createElement('div', { className: 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5' },
+          popularTools.map(t => React.createElement(ToolCard, { key:t.id, tool:t, nav }))
+        )
+      )
+    )
+  );
+}
+
+function ToolsPage({ nav }) {
+  const [search, setSearch] = useState('');
+  const [catFilter, setCatFilter] = useState('all');
+  const [diffFilter, setDiffFilter] = useState('all');
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  const debouncedSearch = useMemo(() => {
+    return search.trim().toLowerCase();
+  }, [search]);
+
+  const filtered = useMemo(() => {
+    return TOOLS.filter(t => {
+      if (catFilter !== 'all' && t.category !== catFilter) return false;
+      if (diffFilter !== 'all' && t.difficulty !== diffFilter) return false;
+      if (debouncedSearch) {
+        const q = debouncedSearch;
+        return t.name.toLowerCase().includes(q) ||
+               t.vendor.toLowerCase().includes(q) ||
+               t.shortDescription.toLowerCase().includes(q) ||
+               (t.tags||[]).some(tg => tg.toLowerCase().includes(q));
+      }
+      return true;
+    });
+  }, [debouncedSearch, catFilter, diffFilter]);
+
+  const catBtns = [['all','全部'], ...Object.entries(CATEGORIES).map(([k,v]) => [k, v.icon+' '+v.label])];
+  const diffBtns = [['all','全部'], ...Object.entries(DIFF_CFG).map(([k,v]) => [k, v.label])];
+
+  return React.createElement('div', { className: 'max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8' },
+    React.createElement('div', { className: 'mb-8' },
+      React.createElement('h1', { className: 'text-3xl font-bold text-gray-900 mb-2' }, 'AI工具库'),
+      React.createElement('p', { className: 'text-gray-600' }, '收录20款主流AI工具，按类别和难度自由筛选')
+    ),
+    React.createElement('div', { className: 'mb-6' },
+      React.createElement(SearchBar, { value:search, onChange:setSearch })
+    ),
+    // Mobile filter toggle
+    React.createElement('button', {
+      className: 'md:hidden w-full mb-4 px-4 py-2 border border-gray-300 rounded-lg text-gray-700 flex items-center justify-between',
+      onClick: () => setMenuOpen(!menuOpen)
+    }, '筛选条件', React.createElement('svg', { className:'w-4 h-4 transition-transform', style:{transform:menuOpen?'rotate(180deg)':'rotate(0)'}, fill:'none',stroke:'currentColor',viewBox:'0 0 24 24' }, React.createElement('path',{strokeLinecap:'round',strokeLinejoin:'round',strokeWidth:2,d:'M19 9l-7 7-7-7'}))),
+    React.createElement('div', { className: `mb-8 space-y-4 ${menuOpen ? 'block' : 'hidden md:block'}` },
+      React.createElement('div', null,
+        React.createElement('p', { className: 'text-sm font-medium text-gray-700 mb-2' }, '按类别'),
+        React.createElement('div', { className: 'flex flex-wrap gap-2' },
+          catBtns.map(([k,label]) => React.createElement('button', {
+            key:k,
+            onClick:() => setCatFilter(k),
+            className: `px-4 py-2 rounded-lg text-sm font-medium transition-colors ${catFilter===k ? 'bg-brand-blue-600 text-white shadow-md' : 'bg-white text-gray-700 border border-gray-300 hover:border-brand-blue-300'}`,
+          }, label))
+        )
+      ),
+      React.createElement('div', null,
+        React.createElement('p', { className: 'text-sm font-medium text-gray-700 mb-2' }, '按难度'),
+        React.createElement('div', { className: 'flex flex-wrap gap-2' },
+          diffBtns.map(([k,label]) => React.createElement('button', {
+            key:k,
+            onClick:() => setDiffFilter(k),
+            className: `px-4 py-2 rounded-lg text-sm font-medium transition-colors ${diffFilter===k ? 'bg-brand-blue-600 text-white shadow-md' : 'bg-white text-gray-700 border border-gray-300 hover:border-brand-blue-300'}`,
+          }, label))
+        )
+      )
+    ),
+    React.createElement('p', { className: 'text-sm text-gray-500 mb-4' }, `共 ${filtered.length} 款工具`),
+    filtered.length === 0
+      ? React.createElement('div', { className: 'text-center py-20' },
+          React.createElement('span', { className: 'text-6xl block mb-4' }, '🔍'),
+          React.createElement('p', { className: 'text-lg text-gray-500' }, '没有找到匹配的工具，试试其他关键词吧')
+        )
+      : React.createElement('div', { className: 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5' },
+          filtered.map(t => React.createElement(ToolCard, { key:t.id, tool:t, nav }))
+        )
+  );
+}
+
+function ToolDetailPage({ nav, params }) {
+  const tool = useMemo(() => TOOLS.find(t => t.id === params.toolId), [params.toolId]);
+  if (!tool) return React.createElement('div', { className: 'max-w-4xl mx-auto px-4 py-20 text-center' },
+    React.createElement('span', { className: 'text-6xl block mb-4' }, '🔍'),
+    React.createElement('p', { className: 'text-xl text-gray-500' }, '工具未找到')
+  );
+
+  const cat = CATEGORIES[tool.category] || {};
+  const diff = DIFF_CFG[tool.difficulty] || {};
+  const related = useMemo(() => TOOLS.filter(t => t.id !== tool.id && (t.category === tool.category || t.difficulty === tool.difficulty)).slice(0, 4), [tool]);
+
+  return React.createElement('div', { className: 'max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 animate-fade-in' },
+    React.createElement('a', { href:'#/tools', className: 'inline-flex items-center text-gray-500 hover:text-brand-blue-600 mb-6 transition-colors' },
+      React.createElement('svg', { className:'w-4 h-4 mr-1', fill:'none',stroke:'currentColor',viewBox:'0 0 24 24' }, React.createElement('path',{strokeLinecap:'round',strokeLinejoin:'round',strokeWidth:2,d:'M15 19l-7-7 7-7'})),
+      '返回工具库'
+    ),
+    React.createElement('div', { className: 'bg-white rounded-2xl border border-gray-200 p-6 md:p-8 mb-8' },
+      React.createElement('div', { className: 'flex items-start gap-4 mb-6' },
+        React.createElement('span', { className: 'text-5xl' }, tool.icon),
+        React.createElement('div', null,
+          React.createElement('h1', { className: 'text-2xl md:text-3xl font-bold text-gray-900' }, tool.name),
+          React.createElement('p', { className: 'text-gray-500 mt-1' }, tool.vendor + ' · ' + tool.releaseDate),
+          React.createElement('div', { className: 'flex flex-wrap gap-2 mt-3' },
+            React.createElement(Badge, { bg: cat.bg || 'bg-gray-100', text: cat.text || 'text-gray-600' }, cat.icon+' '+cat.label),
+            React.createElement(Badge, { bg: diff.bg, text: diff.text }, diff.label),
+            React.createElement(Badge, { bg: tool.isFree ? 'bg-green-50':'bg-red-50', text: tool.isFree ? 'text-green-600':'text-red-600' }, tool.isFree ? '免费' : '付费')
+          )
+        )
+      ),
+      React.createElement('div', { className: 'mb-6' },
+        React.createElement('h2', { className: 'text-lg font-semibold text-gray-900 mb-2' }, '工具介绍'),
+        React.createElement('p', { className: 'text-gray-600 leading-relaxed' }, tool.longDescription)
+      ),
+      React.createElement('div', { className: 'mb-6' },
+        React.createElement('h2', { className: 'text-lg font-semibold text-gray-900 mb-3' }, '核心功能'),
+        React.createElement('div', { className: 'grid grid-cols-1 sm:grid-cols-2 gap-2' },
+          (tool.features||[]).map((f,i) => React.createElement('div', { key:i, className: 'flex items-center gap-2 text-gray-700 bg-gray-50 rounded-lg px-3 py-2' },
+            React.createElement('svg', { className:'w-4 h-4 text-green-500 flex-shrink-0', fill:'none',stroke:'currentColor',viewBox:'0 0 24 24' }, React.createElement('path',{strokeLinecap:'round',strokeLinejoin:'round',strokeWidth:2,d:'M5 13l4 4L19 7'})),
+            React.createElement('span', { className: 'text-sm' }, f)
+          ))
+        )
+      ),
+      // Videos
+      React.createElement('div', { className: 'mb-6' },
+        React.createElement('h2', { className: 'text-lg font-semibold text-gray-900 mb-3' }, '📺 B站视频教程'),
+        React.createElement('div', { className: 'space-y-3' },
+          tool.resources.filter(r => r.type === 'video').map(r => React.createElement('a', {
+            key: r.id,
+            href: r.url,
+            target: '_blank',
+            rel: 'noopener noreferrer',
+            className: 'flex items-center gap-3 p-3 bg-gray-50 rounded-xl hover:bg-blue-50 transition-colors group'
+          },
+            React.createElement('span', { className: 'w-10 h-10 bg-pink-100 text-pink-600 rounded-lg flex items-center justify-center text-lg flex-shrink-0' }, '▶'),
+            React.createElement('div', { className: 'flex-1 min-w-0' },
+              React.createElement('p', { className: 'text-sm font-medium text-gray-900 group-hover:text-brand-blue-600 transition-colors line-clamp-2' }, r.title),
+              React.createElement('p', { className: 'text-xs text-gray-500 mt-0.5' }, 'B站 · ' + r.duration + ' · ' + DIFF_CFG[r.difficulty]?.label)
+            )
+          ))
+        )
+      ),
+      // Docs
+      React.createElement('div', { className: 'mb-6' },
+        React.createElement('h2', { className: 'text-lg font-semibold text-gray-900 mb-3' }, '📄 官方文档'),
+        React.createElement('div', { className: 'space-y-2' },
+          React.createElement('a', { href:tool.officialDocs, target:'_blank', rel:'noopener noreferrer', className: 'flex items-center gap-3 p-3 bg-gray-50 rounded-xl hover:bg-blue-50 transition-colors' },
+            React.createElement('span', { className: 'w-10 h-10 bg-blue-100 text-blue-600 rounded-lg flex items-center justify-center' }, '📘'),
+            React.createElement('div', null,
+              React.createElement('p', { className: 'text-sm font-medium text-gray-900' }, '官方文档'),
+              React.createElement('p', { className: 'text-xs text-gray-500' }, tool.officialDocs)
+            )
+          ),
+          ((tool.resources||[]).filter(r => r.type === 'doc').map(r => React.createElement('a', {
+            key: r.id,
+            href: r.url,
+            target: '_blank',
+            rel: 'noopener noreferrer',
+            className: 'flex items-center gap-3 p-3 bg-gray-50 rounded-xl hover:bg-blue-50 transition-colors'
+          },
+            React.createElement('span', { className: 'w-10 h-10 bg-green-100 text-green-600 rounded-lg flex items-center justify-center' }, '📗'),
+            React.createElement('div', null,
+              React.createElement('p', { className: 'text-sm font-medium text-gray-900' }, r.title),
+              React.createElement('p', { className: 'text-xs text-gray-500' }, r.source)
+            )
+          )))
+        )
+      ),
+      React.createElement('div', null,
+        React.createElement('a', {
+          href: tool.website,
+          target: '_blank',
+          rel: 'noopener noreferrer',
+          className: 'inline-flex items-center justify-center px-6 py-3 bg-brand-blue-600 text-white font-semibold rounded-xl hover:bg-brand-blue-700 transition-colors shadow-md'
+        }, '访问官网 →')
+      )
+    ),
+    // Related
+    related.length > 0 && React.createElement('div', null,
+      React.createElement('h2', { className: 'text-xl font-bold text-gray-900 mb-4' }, '相关推荐'),
+      React.createElement('div', { className: 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4' },
+        related.map(t => React.createElement(ToolCard, { key:t.id, tool:t, nav }))
+      )
+    )
+  );
+}
+
+function LearningPathsPage({ nav, params }) {
+  const [activePath, setActivePath] = useState(params.pathId || PATHS[0]?.id || '');
+  const path = useMemo(() => PATHS.find(p => p.id === activePath) || PATHS[0], [activePath]);
+
+  useEffect(() => {
+    if (params.pathId && PATHS.some(p => p.id === params.pathId)) {
+      setActivePath(params.pathId);
+    }
+  }, [params.pathId]);
+
+  if (!path) return React.createElement('div', { className: 'max-w-4xl mx-auto px-4 py-20 text-center' },
+    React.createElement('p', { className: 'text-xl text-gray-500' }, '学习路径未找到')
+  );
+
+  const selPath = path;
+  const getTool = id => TOOLS.find(t => t.id === id);
+
+  return React.createElement('div', { className: 'max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 animate-fade-in' },
+    React.createElement('h1', { className: 'text-3xl font-bold text-gray-900 mb-2' }, '学习路径'),
+    React.createElement('p', { className: 'text-gray-600 mb-8' }, '选择一条路径，跟随引导从入门到精通'),
+    // Tabs
+    React.createElement('div', { className: 'flex flex-wrap gap-3 mb-10' },
+      PATHS.map(p => React.createElement('button', {
+        key: p.id,
+        onClick: () => { setActivePath(p.id); window.location.hash = '#/path/' + p.id; },
+        className: `flex items-center gap-2 px-5 py-3 rounded-xl font-medium transition-all ${activePath===p.id ? 'text-white shadow-lg' : 'bg-white text-gray-700 border-2 border-gray-200 hover:border-brand-blue-200'}`,
+        style: activePath===p.id ? { backgroundColor: p.color } : {}
+      }, p.icon, p.title))
+    ),
+    // Path header
+    React.createElement('div', { className: 'bg-white rounded-2xl border-2 p-6 md:p-8 mb-10', style: { borderColor: selPath.color + '40' } },
+      React.createElement('div', { className: 'flex items-start gap-4 mb-4' },
+        React.createElement('span', { className: 'text-5xl' }, selPath.icon),
+        React.createElement('div', null,
+          React.createElement('h2', { className: 'text-2xl font-bold text-gray-900 mb-1' }, selPath.title),
+          React.createElement('p', { className: 'text-gray-600 mb-3' }, selPath.description),
+          React.createElement('div', { className: 'flex flex-wrap gap-3 text-sm text-gray-500' },
+            React.createElement('span', { className: 'px-3 py-1 rounded-full', style:{backgroundColor:selPath.color+'15', color:selPath.color} }, '⏱ ' + selPath.totalTime),
+            React.createElement('span', { className: 'px-3 py-1 bg-gray-100 rounded-full' }, '👥 ' + selPath.targetAudience)
+          )
+        )
+      )
+    ),
+    // Timeline
+    React.createElement('div', { className: 'relative' },
+      React.createElement('div', { className: 'absolute left-0 md:left-1/2 top-0 bottom-0 w-0.5 bg-gray-200 md:-translate-x-px' }),
+      React.createElement('div', { className: 'space-y-12' },
+        selPath.stages.map((stage, i) => {
+          const isLeft = i % 2 === 0;
+          const diff = DIFF_CFG[stage.level] || {};
+          return React.createElement('div', {
+            key: stage.level,
+            className: `relative flex flex-col ${isLeft ? 'md:flex-row' : 'md:flex-row-reverse'} items-start`,
+            style: { animation: `fadeIn 0.6s ease-out ${i*0.15}s both` }
+          },
+            React.createElement('div', { className: `flex-1 ${isLeft ? 'md:pr-12 md:text-right' : 'md:pl-12'}` },
+              React.createElement('div', { className: 'bg-white rounded-xl border border-gray-200 p-5 shadow-sm' },
+                React.createElement('div', { className: `flex items-center gap-2 mb-3 ${isLeft ? 'md:justify-end' : ''}` },
+                  React.createElement(Badge, { bg: diff.bg, text: diff.text }, diff.label),
+                  React.createElement('span', { className: 'text-sm font-bold text-gray-900' }, stage.title)
+                ),
+                React.createElement('p', { className: 'text-sm text-brand-blue-600 font-medium mb-2' }, stage.subtitle),
+                React.createElement('p', { className: 'text-sm text-gray-600 mb-3' }, stage.description),
+                React.createElement('div', { className: 'mb-3' },
+                  React.createElement('p', { className: 'text-xs font-semibold text-gray-500 mb-1.5' }, '学习目标：'),
+                  React.createElement('ul', { className: `space-y-1 ${isLeft ? 'md:ml-0' : ''}` },
+                    stage.goals.map((g, gi) => React.createElement('li', { key:gi, className: `text-xs text-gray-600 flex items-start gap-1.5 ${isLeft ? 'md:flex-row-reverse' : ''}` },
+                      React.createElement('span', { className: 'text-green-500 flex-shrink-0 mt-0.5' }, '✓'), g
+                    ))
+                  )
+                ),
+                React.createElement('div', null,
+                  React.createElement('p', { className: 'text-xs font-semibold text-gray-500 mb-1.5' }, '推荐工具：'),
+                  React.createElement('div', { className: `flex flex-wrap gap-1.5 ${isLeft ? 'md:justify-end' : ''}` },
+                    stage.toolIds.map(tid => {
+                      const t = getTool(tid);
+                      return t ? React.createElement('a', {
+                        key: tid,
+                        href: '#/tool/' + tid,
+                        className: 'inline-flex items-center gap-1 text-xs bg-gray-100 hover:bg-brand-blue-50 text-gray-700 hover:text-brand-blue-600 px-2 py-1 rounded-lg transition-colors'
+                      }, t.icon, t.name) : null;
+                    })
+                  )
+                )
+              )
+            ),
+            // Timeline dot
+            React.createElement('div', { className: 'hidden md:flex absolute left-1/2 top-6 -translate-x-1/2 w-4 h-4 rounded-full border-4 border-white shadow', style:{backgroundColor:selPath.color} }),
+            React.createElement('div', { className: 'md:hidden absolute left-0 top-6 -translate-x-1/2 w-3 h-3 rounded-full border-2 border-white shadow', style:{backgroundColor:selPath.color} }),
+            React.createElement('div', { className: `hidden md:block flex-1 ${isLeft ? 'md:pl-12' : 'md:pr-12'}` },
+              React.createElement('span', { className: 'text-xs text-gray-400' }, '⏱ ' + stage.estimatedTime)
+            ),
+            React.createElement('div', { className: 'md:hidden flex-1 pl-8' },
+              React.createElement('span', { className: 'text-xs text-gray-400' }, '⏱ ' + stage.estimatedTime)
+            )
+          );
+        })
+      )
+    )
+  );
+}
+
+function NotFoundPage({ nav }) {
+  return React.createElement('div', { className: 'flex-1 flex items-center justify-center px-4 py-20' },
+    React.createElement('div', { className: 'text-center' },
+      React.createElement('span', { className: 'text-8xl block mb-6' }, '404'),
+      React.createElement('h1', { className: 'text-3xl font-bold text-gray-900 mb-3' }, '页面未找到'),
+      React.createElement('p', { className: 'text-gray-500 mb-8' }, '你访问的页面不存在或已被移除'),
+      React.createElement('a', { href:'#/', className: 'inline-flex items-center px-6 py-3 bg-brand-blue-600 text-white font-semibold rounded-xl hover:bg-brand-blue-700 transition-colors' }, '返回首页')
+    )
+  );
+}
+
+// ─── Admin Page ─────────────────────────────────────────
+function AdminPage() {
+  const [tab, setTab] = useState('tools');
+  const [editTool, setEditTool] = useState(null);
+  const [editPath, setEditPath] = useState(null);
+  const [msg, setMsg] = useState('');
+  const [, forceUpdate] = useState(0);
+
+  const showMsg = (text) => { setMsg(text); setTimeout(() => setMsg(''), 3000); };
+
+  const handleSaveTool = (tool) => {
+    if (editTool && editTool._isNew) {
+      TOOLS.push(tool);
+    } else if (editTool) {
+      const idx = TOOLS.findIndex(t => t.id === editTool.id);
+      if (idx >= 0) TOOLS[idx] = tool;
+    }
+    saveData({ tools: TOOLS, paths: PATHS });
+    setEditTool(null);
+    forceUpdate(x => x + 1);
+    showMsg(editTool && editTool._isNew ? '工具已添加！' : '工具已更新！');
+  };
+
+  const handleDeleteTool = (id) => {
+    if (!confirm('确定删除这个工具吗？此操作不可撤销。')) return;
+    const idx = TOOLS.findIndex(t => t.id === id);
+    if (idx >= 0) TOOLS.splice(idx, 1);
+    saveData({ tools: TOOLS, paths: PATHS });
+    forceUpdate(x => x + 1);
+    showMsg('工具已删除');
+  };
+
+  const handleSavePath = (path) => {
+    const idx = PATHS.findIndex(p => p.id === path.id);
+    if (idx >= 0) PATHS[idx] = path;
+    saveData({ tools: TOOLS, paths: PATHS });
+    setEditPath(null);
+    forceUpdate(x => x + 1);
+    showMsg('学习路径已更新！');
+  };
+
+  const handleExport = () => {
+    const blob = new Blob([JSON.stringify({ tools: TOOLS, paths: PATHS }, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a'); a.href = url; a.download = 'ai-school-data-backup.json'; a.click();
+    URL.revokeObjectURL(url);
+    showMsg('数据已导出！');
+  };
+
+  const handleReset = () => {
+    if (!confirm('确定恢复为默认数据吗？你的修改将全部丢失！')) return;
+    TOOLS.length = 0; Array.prototype.push.apply(TOOLS, DEFAULT_TOOLS_BACKUP);
+    PATHS.length = 0; Array.prototype.push.apply(PATHS, DEFAULT_PATHS_BACKUP);
+    resetData();
+    forceUpdate(x => x + 1);
+    showMsg('已恢复默认数据，刷新页面生效');
+  };
+
+  const tabs = [
+    { key: 'tools', label: '🛠️ 工具管理', count: TOOLS.length },
+    { key: 'paths', label: '🗺️ 学习路径', count: PATHS.length },
+    { key: 'settings', label: '⚙️ 设置' },
+  ];
+
+  return React.createElement('div', { className: 'max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8' },
+    // Header
+    React.createElement('div', { className: 'mb-8' },
+      React.createElement('h1', { className: 'text-3xl font-bold text-gray-900 mb-2' }, '🛠️ 后台管理'),
+      React.createElement('p', { className: 'text-gray-500' }, '管理 AI 工具、学习路径和网站数据'),
+      msg && React.createElement('div', { className: 'mt-3 inline-flex items-center gap-2 bg-green-50 text-green-700 px-4 py-2 rounded-lg text-sm font-medium' },
+        React.createElement('span', null, '✅'), msg
+      )
+    ),
+    // Tabs
+    React.createElement('div', { className: 'flex gap-2 mb-6 border-b border-gray-200 pb-0 flex-wrap' },
+      tabs.map(t => React.createElement('button', {
+        key: t.key,
+        onClick: () => setTab(t.key),
+        className: `px-5 py-3 text-sm font-medium rounded-t-lg transition-colors ${tab === t.key ? 'bg-white text-brand-blue-600 border border-b-white border-gray-200 -mb-px relative z-10' : 'text-gray-500 hover:text-gray-700'}`,
+      }, t.label + (t.count !== undefined ? ` (${t.count})` : '')))
+    ),
+    // Tab Content
+    tab === 'tools' && React.createElement(ToolAdminPanel, { tools: TOOLS, onEdit: setEditTool, onDelete: handleDeleteTool, onAdd: () => setEditTool({ _isNew: true }), categories: CATEGORIES }),
+    tab === 'paths' && React.createElement(PathAdminPanel, { paths: PATHS, onEdit: setEditPath, tools: TOOLS }),
+    tab === 'settings' && React.createElement(SettingsPanel, { onExport: handleExport, onReset: handleReset }),
+    // Edit Modals
+    editTool && React.createElement(ToolEditForm, { tool: editTool, tools: TOOLS, onSave: handleSaveTool, onCancel: () => setEditTool(null), categories: CATEGORIES }),
+    editPath && React.createElement(PathEditForm, { path: editPath, tools: TOOLS, onSave: handleSavePath, onCancel: () => setEditPath(null) })
+  );
+}
+
+function ToolAdminPanel({ tools, onEdit, onDelete, onAdd, categories }) {
+  return React.createElement('div', { className: 'bg-white rounded-xl border border-gray-200 overflow-hidden' },
+    React.createElement('div', { className: 'p-4 border-b border-gray-100 flex justify-between items-center' },
+      React.createElement('span', { className: 'text-sm text-gray-500' }, `共 ${tools.length} 款工具`),
+      React.createElement('button', {
+        onClick: onAdd,
+        className: 'px-4 py-2 bg-brand-blue-600 text-white text-sm font-medium rounded-lg hover:bg-brand-blue-700 transition-colors'
+      }, '+ 添加工具')
+    ),
+    React.createElement('div', { className: 'overflow-x-auto' },
+      React.createElement('table', { className: 'w-full text-left' },
+        React.createElement('thead', null,
+          React.createElement('tr', { className: 'bg-gray-50' },
+            ['工具', '类别', '难度', '免费', '操作'].map(h =>
+              React.createElement('th', { key: h, className: 'px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider' }, h)
+            )
+          )
+        ),
+        React.createElement('tbody', null,
+          tools.map(t => {
+            const cat = categories[t.category] || {};
+            const diff = DIFF_CFG[t.difficulty] || {};
+            return React.createElement('tr', { key: t.id, className: 'border-t border-gray-100 hover:bg-gray-50' },
+              React.createElement('td', { className: 'px-4 py-3' },
+                React.createElement('div', { className: 'flex items-center gap-2' },
+                  React.createElement('span', { className: 'text-xl' }, t.icon),
+                  React.createElement('div', null,
+                    React.createElement('div', { className: 'font-medium text-gray-900 text-sm' }, t.name),
+                    React.createElement('div', { className: 'text-xs text-gray-400' }, t.vendor)
+                  )
+                )
+              ),
+              React.createElement('td', { className: 'px-4 py-3' },
+                React.createElement('span', { className: 'text-xs text-gray-600' }, cat.label)
+              ),
+              React.createElement('td', { className: 'px-4 py-3' },
+                React.createElement(Badge, { bg: diff.bg, text: diff.text }, diff.label)
+              ),
+              React.createElement('td', { className: 'px-4 py-3' },
+                React.createElement('span', { className: `text-xs font-medium ${t.isFree ? 'text-green-600' : 'text-orange-600'}` }, t.isFree ? '免费' : '付费')
+              ),
+              React.createElement('td', { className: 'px-4 py-3' },
+                React.createElement('div', { className: 'flex gap-2' },
+                  React.createElement('button', { onClick: () => onEdit(t), className: 'text-xs px-3 py-1 bg-blue-50 text-blue-600 rounded hover:bg-blue-100 transition-colors' }, '编辑'),
+                  React.createElement('button', { onClick: () => onDelete(t.id), className: 'text-xs px-3 py-1 bg-red-50 text-red-600 rounded hover:bg-red-100 transition-colors' }, '删除')
+                )
+              )
+            );
+          })
+        )
+      )
+    )
+  );
+}
+
+function ToolEditForm({ tool, tools, onSave, onCancel, categories }) {
+  const [form, setForm] = useState({ ...tool, resources: tool.resources ? [...tool.resources] : [], features: tool.features ? [...tool.features] : [], tags: tool.tags ? [...tool.tags] : [] });
+  const [resForm, setResForm] = useState({ type: 'video', title: '', url: '', bvid: '', duration: '', difficulty: 'beginner', source: 'bilibili' });
+  const update = (key, val) => setForm(prev => ({ ...prev, [key]: val }));
+
+  const addResource = () => {
+    if (!resForm.title || !resForm.url) return;
+    setForm(prev => ({ ...prev, resources: [...prev.resources, { id: 'r' + Date.now(), ...resForm }] }));
+    setResForm({ type: 'video', title: '', url: '', bvid: '', duration: '', difficulty: 'beginner', source: 'bilibili' });
+  };
+  const removeResource = (id) => setForm(prev => ({ ...prev, resources: prev.resources.filter(r => r.id !== id) }));
+
+  const addFeature = () => { const f = prompt('输入特性描述：'); if (f) setForm(prev => ({ ...prev, features: [...prev.features, f] })); };
+  const removeFeature = (idx) => setForm(prev => ({ ...prev, features: prev.features.filter((_, i) => i !== idx) }));
+  const addTag = () => { const t = prompt('输入标签：'); if (t) setForm(prev => ({ ...prev, tags: [...prev.tags, t] })); };
+  const removeTag = (idx) => setForm(prev => ({ ...prev, tags: prev.tags.filter((_, i) => i !== idx) }));
+
+  const handleSave = () => {
+    if (!form.name || !form.id) { alert('名称和ID不能为空'); return; }
+    if (!tool._isNew) { /* editing existing */ }
+    else { if (tools.find(t => t.id === form.id)) { alert('ID已存在'); return; } }
+    onSave(form);
+  };
+
+  const fieldClass = 'w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-brand-blue-500 focus:border-brand-blue-500 outline-none';
+  const labelClass = 'block text-sm font-medium text-gray-700 mb-1';
+
+  return React.createElement('div', { className: 'fixed inset-0 z-50 flex items-start justify-center pt-10 pb-10 bg-black/40 overflow-y-auto', onClick: (e) => { if (e.target === e.currentTarget) onCancel(); } },
+    React.createElement('div', { className: 'bg-white rounded-2xl shadow-2xl w-full max-w-2xl mx-4', onClick: e => e.stopPropagation() },
+      React.createElement('div', { className: 'flex items-center justify-between p-5 border-b border-gray-200' },
+        React.createElement('h2', { className: 'text-lg font-bold' }, tool._isNew ? '添加新工具' : `编辑：${tool.name}`),
+        React.createElement('button', { onClick: onCancel, className: 'text-gray-400 hover:text-gray-600 text-xl' }, '✕')
+      ),
+      React.createElement('div', { className: 'p-5 space-y-4 max-h-[65vh] overflow-y-auto' },
+        // Basic info
+        React.createElement('div', { className: 'grid grid-cols-2 gap-4' },
+          React.createElement('div', null, React.createElement('label', { className: labelClass }, '名称 *'), React.createElement('input', { className: fieldClass, value: form.name || '', onChange: e => update('name', e.target.value) })),
+          React.createElement('div', null, React.createElement('label', { className: labelClass }, 'ID *'), React.createElement('input', { className: fieldClass, value: form.id || '', onChange: e => update('id', e.target.value), disabled: !tool._isNew, title: tool._isNew ? '' : 'ID不可修改' }))
+        ),
+        React.createElement('div', { className: 'grid grid-cols-2 gap-4' },
+          React.createElement('div', null, React.createElement('label', { className: labelClass }, '图标 Emoji'), React.createElement('input', { className: fieldClass, value: form.icon || '', onChange: e => update('icon', e.target.value), placeholder: '🤖' })),
+          React.createElement('div', null, React.createElement('label', { className: labelClass }, '厂商'), React.createElement('input', { className: fieldClass, value: form.vendor || '', onChange: e => update('vendor', e.target.value) }))
+        ),
+        React.createElement('div', { className: 'grid grid-cols-2 gap-4' },
+          React.createElement('div', null, React.createElement('label', { className: labelClass }, '类别'),
+            React.createElement('select', { className: fieldClass, value: form.category || '', onChange: e => update('category', e.target.value) },
+              Object.entries(categories).map(([k, v]) => React.createElement('option', { key: k, value: k }, v.label))
+            )
+          ),
+          React.createElement('div', null, React.createElement('label', { className: labelClass }, '难度'),
+            React.createElement('select', { className: fieldClass, value: form.difficulty || '', onChange: e => update('difficulty', e.target.value) },
+              React.createElement('option', { value: 'beginner' }, '初级'), React.createElement('option', { value: 'intermediate' }, '中级'), React.createElement('option', { value: 'advanced' }, '高级')
+            )
+          )
+        ),
+        // Descriptions
+        React.createElement('div', null, React.createElement('label', { className: labelClass }, '简短描述'), React.createElement('textarea', { className: fieldClass, rows: 2, value: form.shortDescription || '', onChange: e => update('shortDescription', e.target.value) })),
+        React.createElement('div', null, React.createElement('label', { className: labelClass }, '详细描述'), React.createElement('textarea', { className: fieldClass, rows: 3, value: form.longDescription || '', onChange: e => update('longDescription', e.target.value) })),
+        // Links
+        React.createElement('div', { className: 'grid grid-cols-2 gap-4' },
+          React.createElement('div', null, React.createElement('label', { className: labelClass }, '官方文档链接'), React.createElement('input', { className: fieldClass, value: form.officialDocs || '', onChange: e => update('officialDocs', e.target.value) })),
+          React.createElement('div', null, React.createElement('label', { className: labelClass }, '官方网站'), React.createElement('input', { className: fieldClass, value: form.website || '', onChange: e => update('website', e.target.value) }))
+        ),
+        React.createElement('div', { className: 'grid grid-cols-3 gap-4' },
+          React.createElement('div', { className: 'flex items-center gap-2' },
+            React.createElement('input', { type: 'checkbox', className: 'w-4 h-4', checked: form.isFree, onChange: e => update('isFree', e.target.checked), id: 'isFree' }),
+            React.createElement('label', { className: 'text-sm text-gray-700', htmlFor: 'isFree' }, '免费工具')
+          ),
+          React.createElement('div', null, React.createElement('label', { className: labelClass }, '热度 (1-100)'), React.createElement('input', { className: fieldClass, type: 'number', min: 1, max: 100, value: form.popularity || 50, onChange: e => update('popularity', Number(e.target.value)) })),
+          React.createElement('div', null, React.createElement('label', { className: labelClass }, '发布日期'), React.createElement('input', { className: fieldClass, value: form.releaseDate || '', onChange: e => update('releaseDate', e.target.value), placeholder: '2024-01' }))
+        ),
+        // Features
+        React.createElement('div', null,
+          React.createElement('div', { className: 'flex justify-between items-center mb-2' },
+            React.createElement('label', { className: labelClass + ' mb-0' }, '核心功能'), React.createElement('button', { onClick: addFeature, className: 'text-xs px-2 py-1 bg-gray-100 text-gray-600 rounded hover:bg-gray-200' }, '+ 添加')
+          ),
+          React.createElement('div', { className: 'flex flex-wrap gap-2' }, form.features.map((f, i) =>
+            React.createElement('span', { key: i, className: 'inline-flex items-center gap-1 px-2 py-1 bg-blue-50 text-blue-700 text-xs rounded-full' },
+              f, React.createElement('button', { onClick: () => removeFeature(i), className: 'text-blue-400 hover:text-red-500' }, '×')
+            ))
+          )
+        ),
+        // Tags
+        React.createElement('div', null,
+          React.createElement('div', { className: 'flex justify-between items-center mb-2' },
+            React.createElement('label', { className: labelClass + ' mb-0' }, '标签'), React.createElement('button', { onClick: addTag, className: 'text-xs px-2 py-1 bg-gray-100 text-gray-600 rounded hover:bg-gray-200' }, '+ 添加')
+          ),
+          React.createElement('div', { className: 'flex flex-wrap gap-2' }, form.tags.map((t, i) =>
+            React.createElement('span', { key: i, className: 'inline-flex items-center gap-1 px-2 py-1 bg-gray-100 text-gray-600 text-xs rounded-full' },
+              t, React.createElement('button', { onClick: () => removeTag(i), className: 'text-gray-400 hover:text-red-500' }, '×')
+            ))
+          )
+        ),
+        // Resources
+        React.createElement('div', null,
+          React.createElement('label', { className: labelClass }, '学习资源'),
+          React.createElement('div', { className: 'space-y-2 mb-3' }, form.resources.map(r =>
+            React.createElement('div', { key: r.id, className: 'flex items-center gap-2 bg-gray-50 rounded-lg px-3 py-2 text-sm' },
+              React.createElement('span', { className: 'text-xs font-mono bg-gray-200 px-1.5 py-0.5 rounded' }, r.type === 'video' ? '🎬' : '📄'),
+              React.createElement('span', { className: 'flex-1 truncate' }, r.title),
+              React.createElement('span', { className: 'text-xs text-gray-400' }, r.source),
+              React.createElement('button', { onClick: () => removeResource(r.id), className: 'text-red-400 hover:text-red-600' }, '×')
+            )
+          )),
+          React.createElement('div', { className: 'border border-gray-200 rounded-lg p-3 space-y-2' },
+            React.createElement('div', { className: 'grid grid-cols-2 gap-2' },
+              React.createElement('div', null, React.createElement('input', { className: fieldClass, placeholder: '标题', value: resForm.title, onChange: e => setResForm(prev => ({ ...prev, title: e.target.value })) })),
+              React.createElement('div', null, React.createElement('input', { className: fieldClass, placeholder: 'URL', value: resForm.url, onChange: e => setResForm(prev => ({ ...prev, url: e.target.value })) }))
+            ),
+            React.createElement('div', { className: 'grid grid-cols-4 gap-2' },
+              React.createElement('select', { className: fieldClass, value: resForm.type, onChange: e => setResForm(prev => ({ ...prev, type: e.target.value })) },
+                React.createElement('option', { value: 'video' }, '视频'), React.createElement('option', { value: 'doc' }, '文档')
+              ),
+              React.createElement('select', { className: fieldClass, value: resForm.source, onChange: e => setResForm(prev => ({ ...prev, source: e.target.value })) },
+                React.createElement('option', { value: 'bilibili' }, 'B站'), React.createElement('option', { value: 'official' }, '官方'), React.createElement('option', { value: 'youtube' }, 'YouTube')
+              ),
+              React.createElement('select', { className: fieldClass, value: resForm.difficulty, onChange: e => setResForm(prev => ({ ...prev, difficulty: e.target.value })) },
+                React.createElement('option', { value: 'beginner' }, '初级'), React.createElement('option', { value: 'intermediate' }, '中级'), React.createElement('option', { value: 'advanced' }, '高级')
+              ),
+              React.createElement('button', { onClick: addResource, className: 'px-3 py-2 bg-brand-blue-600 text-white text-sm rounded-lg hover:bg-brand-blue-700' }, '添加')
+            )
+          )
+        )
+      ),
+      React.createElement('div', { className: 'flex justify-end gap-3 p-5 border-t border-gray-200' },
+        React.createElement('button', { onClick: onCancel, className: 'px-4 py-2 text-sm text-gray-600 hover:text-gray-800' }, '取消'),
+        React.createElement('button', { onClick: handleSave, className: 'px-6 py-2 bg-brand-blue-600 text-white text-sm font-medium rounded-lg hover:bg-brand-blue-700' }, '保存')
+      )
+    )
+  );
+}
+
+function PathAdminPanel({ paths, onEdit, tools }) {
+  return React.createElement('div', { className: 'bg-white rounded-xl border border-gray-200 overflow-hidden' },
+    React.createElement('div', { className: 'p-4 border-b border-gray-100' },
+      React.createElement('span', { className: 'text-sm text-gray-500' }, `共 ${paths.length} 条学习路径`)
+    ),
+    React.createElement('div', { className: 'divide-y divide-gray-100' },
+      paths.map(p => React.createElement('div', { key: p.id, className: 'p-4 hover:bg-gray-50 flex items-center justify-between' },
+        React.createElement('div', { className: 'flex items-center gap-3' },
+          React.createElement('span', { className: 'text-2xl' }, p.icon),
+          React.createElement('div', null,
+            React.createElement('div', { className: 'font-medium text-gray-900' }, p.title),
+            React.createElement('div', { className: 'text-xs text-gray-400' }, `${p.stages.length} 个阶段 · ${p.totalTime}`)
+          )
+        ),
+        React.createElement('button', { onClick: () => onEdit(p), className: 'text-xs px-3 py-1 bg-blue-50 text-blue-600 rounded hover:bg-blue-100 transition-colors' }, '编辑')
+      ))
+    )
+  );
+}
+
+function PathEditForm({ path, tools, onSave, onCancel }) {
+  const [f, setF] = useState({ ...path, stages: path.stages.map(s => ({ ...s, toolIds: [...s.toolIds], goals: [...s.goals] })) });
+  const updateStage = (idx, key, val) => {
+    setF(prev => { const s = prev.stages.map((st, i) => i === idx ? { ...st, [key]: val } : st); return { ...prev, stages: s }; });
+  };
+  const addGoal = (si) => { const g = prompt('输入学习目标：'); if (g) updateStage(si, 'goals', [...f.stages[si].goals, g]); };
+  const removeGoal = (si, gi) => { const goals = f.stages[si].goals.filter((_, i) => i !== gi); updateStage(si, 'goals', goals); };
+  const toggleTool = (si, tid) => {
+    const ids = f.stages[si].toolIds.includes(tid) ? f.stages[si].toolIds.filter(id => id !== tid) : [...f.stages[si].toolIds, tid];
+    updateStage(si, 'toolIds', ids);
+  };
+
+  const fieldClass = 'w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-brand-blue-500 focus:border-brand-blue-500 outline-none';
+  const labelClass = 'block text-sm font-medium text-gray-700 mb-1';
+
+  return React.createElement('div', { className: 'fixed inset-0 z-50 flex items-start justify-center pt-10 pb-10 bg-black/40 overflow-y-auto', onClick: (e) => { if (e.target === e.currentTarget) onCancel(); } },
+    React.createElement('div', { className: 'bg-white rounded-2xl shadow-2xl w-full max-w-3xl mx-4', onClick: e => e.stopPropagation() },
+      React.createElement('div', { className: 'flex items-center justify-between p-5 border-b border-gray-200' },
+        React.createElement('h2', { className: 'text-lg font-bold' }, `编辑：${path.title}`),
+        React.createElement('button', { onClick: onCancel, className: 'text-gray-400 hover:text-gray-600 text-xl' }, '✕')
+      ),
+      React.createElement('div', { className: 'p-5 space-y-4 max-h-[65vh] overflow-y-auto' },
+        React.createElement('div', { className: 'grid grid-cols-2 gap-4' },
+          React.createElement('div', null, React.createElement('label', { className: labelClass }, '标题'), React.createElement('input', { className: fieldClass, value: f.title, onChange: e => setF(p => ({ ...p, title: e.target.value })) })),
+          React.createElement('div', null, React.createElement('label', { className: labelClass }, '图标'), React.createElement('input', { className: fieldClass, value: f.icon, onChange: e => setF(p => ({ ...p, icon: e.target.value })) }))
+        ),
+        React.createElement('div', null, React.createElement('label', { className: labelClass }, '描述'), React.createElement('textarea', { className: fieldClass, rows: 2, value: f.description, onChange: e => setF(p => ({ ...p, description: e.target.value })) })),
+        React.createElement('div', { className: 'grid grid-cols-3 gap-4' },
+          React.createElement('div', null, React.createElement('label', { className: labelClass }, '目标用户'), React.createElement('input', { className: fieldClass, value: f.targetAudience, onChange: e => setF(p => ({ ...p, targetAudience: e.target.value })) })),
+          React.createElement('div', null, React.createElement('label', { className: labelClass }, '总时长'), React.createElement('input', { className: fieldClass, value: f.totalTime, onChange: e => setF(p => ({ ...p, totalTime: e.target.value })) })),
+          React.createElement('div', null, React.createElement('label', { className: labelClass }, '主题色'), React.createElement('input', { className: fieldClass, type: 'color', value: f.color, onChange: e => setF(p => ({ ...p, color: e.target.value })), style: { height: '42px' } }))
+        ),
+        React.createElement('div', null, React.createElement('label', { className: labelClass + ' mb-3' }, '学习阶段'),
+          f.stages.map((s, si) => React.createElement('div', { key: si, className: 'border border-gray-200 rounded-lg p-4 mb-3' },
+            React.createElement('div', { className: 'flex items-center gap-2 mb-3' },
+              React.createElement(Badge, { bg: DIFF_CFG[s.level]?.bg, text: DIFF_CFG[s.level]?.text }, DIFF_CFG[s.level]?.label || s.level),
+              React.createElement('input', { className: 'flex-1 px-2 py-1 border rounded text-sm', value: s.title, onChange: e => updateStage(si, 'title', e.target.value) }),
+              React.createElement('input', { className: 'w-24 px-2 py-1 border rounded text-xs', value: s.estimatedTime, onChange: e => updateStage(si, 'estimatedTime', e.target.value) })
+            ),
+            React.createElement('input', { className: fieldClass + ' mb-2', value: s.subtitle, onChange: e => updateStage(si, 'subtitle', e.target.value), placeholder: '副标题' }),
+            React.createElement('textarea', { className: fieldClass + ' mb-2', rows: 2, value: s.description, onChange: e => updateStage(si, 'description', e.target.value), placeholder: '阶段描述' }),
+            React.createElement('div', { className: 'mb-2' },
+              React.createElement('div', { className: 'flex justify-between items-center mb-1' },
+                React.createElement('span', { className: 'text-xs text-gray-500' }, '学习目标'), React.createElement('button', { onClick: () => addGoal(si), className: 'text-xs text-brand-blue-600 hover:underline' }, '+ 添加目标')
+              ),
+              s.goals.map((g, gi) => React.createElement('div', { key: gi, className: 'flex items-center gap-2 text-sm text-gray-700 py-0.5' },
+                React.createElement('span', null, '• ' + g), React.createElement('button', { onClick: () => removeGoal(si, gi), className: 'text-red-400 text-xs' }, '×')
+              ))
+            ),
+            React.createElement('div', null,
+              React.createElement('span', { className: 'text-xs text-gray-500 block mb-1' }, '关联工具'),
+              React.createElement('div', { className: 'flex flex-wrap gap-1' },
+                tools.map(t => React.createElement('button', {
+                  key: t.id,
+                  onClick: () => toggleTool(si, t.id),
+                  className: `text-xs px-2 py-1 rounded-full transition-colors ${s.toolIds.includes(t.id) ? 'bg-brand-blue-100 text-brand-blue-700 border border-brand-blue-300' : 'bg-gray-50 text-gray-400 border border-gray-200 hover:border-gray-300'}`
+                }, t.name))
+              )
+            )
+          ))
+        )
+      ),
+      React.createElement('div', { className: 'flex justify-end gap-3 p-5 border-t border-gray-200' },
+        React.createElement('button', { onClick: onCancel, className: 'px-4 py-2 text-sm text-gray-600 hover:text-gray-800' }, '取消'),
+        React.createElement('button', { onClick: () => onSave(f), className: 'px-6 py-2 bg-brand-blue-600 text-white text-sm font-medium rounded-lg hover:bg-brand-blue-700' }, '保存')
+      )
+    )
+  );
+}
+
+function SettingsPanel({ onExport, onReset }) {
+  return React.createElement('div', { className: 'bg-white rounded-xl border border-gray-200 p-6 space-y-6' },
+    React.createElement('div', null,
+      React.createElement('h3', { className: 'text-lg font-bold text-gray-900 mb-2' }, '📦 导出数据'),
+      React.createElement('p', { className: 'text-sm text-gray-500 mb-3' }, '将所有工具和学习路径数据导出为 JSON 文件，可用于备份或迁移'),
+      React.createElement('button', { onClick: onExport, className: 'px-5 py-2.5 bg-green-600 text-white text-sm font-medium rounded-lg hover:bg-green-700 transition-colors' }, '导出 JSON')
+    ),
+    React.createElement('hr', { className: 'border-gray-200' }),
+    React.createElement('div', null,
+      React.createElement('h3', { className: 'text-lg font-bold text-red-600 mb-2' }, '⚠️ 恢复默认'),
+      React.createElement('p', { className: 'text-sm text-gray-500 mb-3' }, '删除所有自定义数据，恢复到网站的初始默认内容。此操作不可撤销！'),
+      React.createElement('button', { onClick: onReset, className: 'px-5 py-2.5 bg-red-50 text-red-600 text-sm font-medium rounded-lg border border-red-200 hover:bg-red-100 transition-colors' }, '恢复默认数据')
+    )
+  );
+}
+
+// ─── App ────────────────────────────────────────────────
+function App() {
+  const { page, params, nav } = useRouter();
+
+  let content;
+  switch (page) {
+    case 'home': content = React.createElement(HomePage, { nav }); break;
+    case 'tools': content = React.createElement(ToolsPage, { nav }); break;
+    case 'tool': content = React.createElement(ToolDetailPage, { nav, params }); break;
+    case 'paths':
+    case 'path': content = React.createElement(LearningPathsPage, { nav, params }); break;
+    case 'admin': content = React.createElement(AdminPage); break;
+    default: content = React.createElement(NotFoundPage, { nav });
+  }
+
+  return React.createElement('div', { className: 'flex flex-col min-h-screen bg-gray-50' },
+    React.createElement(Navbar, { nav }),
+    React.createElement('main', { className: 'flex-1' }, content),
+    React.createElement(Footer)
+  );
+}
+
+// ─── Render ─────────────────────────────────────────────
+const root = ReactDOM.createRoot(document.getElementById('root'));
+root.render(React.createElement(App));
+</script>
+</html>

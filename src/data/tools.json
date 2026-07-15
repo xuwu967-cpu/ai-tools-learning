@@ -1,0 +1,820 @@
+[
+  {
+    "id": "chatgpt",
+    "name": "ChatGPT",
+    "icon": "🤖",
+    "vendor": "OpenAI",
+    "category": "text-generation",
+    "difficulty": "beginner",
+    "shortDescription": "全球领先的通用AI对话助手，支持文本生成、代码编写、分析推理等多种任务",
+    "longDescription": "ChatGPT是OpenAI基于GPT系列大语言模型开发的对话式AI助手。它能够理解并生成自然语言，支持多轮对话、上下文记忆，可用于写作辅助、代码生成、数据分析、翻译等多种场景。ChatGPT的推出标志着AI助手从实验室走向大众的里程碑，目前已有超过3亿月活用户。最新版本支持图像理解、文件上传、联网搜索等高级功能。",
+    "features": ["多轮对话与上下文理解", "代码生成与调试", "文档分析与总结", "多语言翻译", "图像理解与识别", "联网搜索"],
+    "tags": ["对话", "写作", "编程", "分析"],
+    "officialDocs": "https://platform.openai.com/docs",
+    "website": "https://chat.openai.com",
+    "isFree": true,
+    "popularity": 99,
+    "releaseDate": "2022-11",
+    "resources": [
+      {
+        "id": "res-chatgpt-1",
+        "type": "video",
+        "title": "ChatGPT零基础入门完整教程",
+        "source": "bilibili",
+        "url": "https://www.bilibili.com/video/BV1Wy421h7C6",
+        "bvid": "BV1Wy421h7C6",
+        "duration": "45:00",
+        "difficulty": "beginner"
+      },
+      {
+        "id": "res-chatgpt-2",
+        "type": "video",
+        "title": "ChatGPT高级提示词工程完全指南",
+        "source": "bilibili",
+        "url": "https://www.bilibili.com/video/BV1s84y1F7wy",
+        "bvid": "BV1s84y1F7wy",
+        "duration": "32:00",
+        "difficulty": "advanced"
+      },
+      {
+        "id": "res-chatgpt-3",
+        "type": "video",
+        "title": "ChatGPT实战：用AI提升工作效率10倍",
+        "source": "bilibili",
+        "url": "https://www.bilibili.com/video/BV1bh4y1u74w",
+        "bvid": "BV1bh4y1u74w",
+        "duration": "28:00",
+        "difficulty": "intermediate"
+      },
+      {
+        "id": "res-chatgpt-4",
+        "type": "doc",
+        "title": "OpenAI官方快速入门指南",
+        "source": "official",
+        "url": "https://platform.openai.com/docs/quickstart",
+        "difficulty": "beginner"
+      }
+    ]
+  },
+  {
+    "id": "claude",
+    "name": "Claude",
+    "icon": "🧠",
+    "vendor": "Anthropic",
+    "category": "text-generation",
+    "difficulty": "beginner",
+    "shortDescription": "擅长长文本理解与深度写作，提供安全可靠的AI对话体验",
+    "longDescription": "Claude是由Anthropic公司开发的AI助手，以安全性、准确性和长文本处理能力著称。Claude支持超长上下文（最高200K tokens），能够一次性处理整本书籍的内容。它在写作质量、推理深度和安全性方面表现优异，特别适合学术研究、长篇内容创作和需要精确分析的场景。Claude 4系列是其最新版本，在代码和数学能力上有了显著提升。",
+    "features": ["超长上下文处理（200K tokens）", "深度推理与分析", "高质量长文写作", "代码辅助", "多语言支持", "安全对话"],
+    "tags": ["写作", "分析", "长文本", "研究"],
+    "officialDocs": "https://docs.anthropic.com",
+    "website": "https://claude.ai",
+    "isFree": true,
+    "popularity": 92,
+    "releaseDate": "2023-03",
+    "resources": [
+      {
+        "id": "res-claude-1",
+        "type": "video",
+        "title": "Claude完整使用教程：超越ChatGPT的AI助手",
+        "source": "bilibili",
+        "url": "https://www.bilibili.com/video/BV1Qq421A7tx",
+        "bvid": "BV1Qq421A7tx",
+        "duration": "35:00",
+        "difficulty": "beginner"
+      },
+      {
+        "id": "res-claude-2",
+        "type": "video",
+        "title": "Claude高阶玩法：长文本分析与学术写作",
+        "source": "bilibili",
+        "url": "https://www.bilibili.com/video/BV1uK4y1U7nP",
+        "bvid": "BV1uK4y1U7nP",
+        "duration": "25:00",
+        "difficulty": "intermediate"
+      },
+      {
+        "id": "res-claude-3",
+        "type": "doc",
+        "title": "Anthropic官方文档",
+        "source": "official",
+        "url": "https://docs.anthropic.com/en/docs",
+        "difficulty": "intermediate"
+      }
+    ]
+  },
+  {
+    "id": "deepseek",
+    "name": "DeepSeek",
+    "icon": "🔍",
+    "vendor": "深度求索",
+    "category": "text-generation",
+    "difficulty": "beginner",
+    "shortDescription": "国产高性能开源大模型，推理能力出色，性价比极高",
+    "longDescription": "DeepSeek由深度求索公司开发，是国内领先的开源大语言模型。其最新版本DeepSeek-V3在多个基准测试中表现优异，尤其在数学推理和代码生成方面达到国际顶尖水平。DeepSeek以极高的性价比著称，免费向用户开放，同时提供API服务。模型支持128K上下文，在中文理解和生成方面表现出色，是国内AI开发者和普通用户的重要选择。",
+    "features": ["数学推理能力突出", "高质量代码生成", "128K上下文", "开源可部署", "中文理解力强", "免费使用"],
+    "tags": ["推理", "编程", "开源", "国产"],
+    "officialDocs": "https://platform.deepseek.com/docs",
+    "website": "https://chat.deepseek.com",
+    "isFree": true,
+    "popularity": 95,
+    "releaseDate": "2024-01",
+    "resources": [
+      {
+        "id": "res-deepseek-1",
+        "type": "video",
+        "title": "DeepSeek从入门到精通：国产最强AI模型使用指南",
+        "source": "bilibili",
+        "url": "https://www.bilibili.com/video/BV1eA4m1L7bF",
+        "bvid": "BV1eA4m1L7bF",
+        "duration": "40:00",
+        "difficulty": "beginner"
+      },
+      {
+        "id": "res-deepseek-2",
+        "type": "video",
+        "title": "DeepSeek本地部署完整教程",
+        "source": "bilibili",
+        "url": "https://www.bilibili.com/video/BV1UT421D7Rk",
+        "bvid": "BV1UT421D7Rk",
+        "duration": "50:00",
+        "difficulty": "advanced"
+      },
+      {
+        "id": "res-deepseek-3",
+        "type": "doc",
+        "title": "DeepSeek官方API文档",
+        "source": "official",
+        "url": "https://platform.deepseek.com/api-docs",
+        "difficulty": "intermediate"
+      }
+    ]
+  },
+  {
+    "id": "kimi",
+    "name": "Kimi",
+    "icon": "🌙",
+    "vendor": "月之暗面",
+    "category": "text-generation",
+    "difficulty": "beginner",
+    "shortDescription": "超长上下文AI助手，支持200万字记忆，擅长文档分析和深度阅读",
+    "longDescription": "Kimi由月之暗面（Moonshot AI）开发，以其惊人的200万字超长上下文能力著称。用户可以将整本书、研究报告或大量文档一次性交给Kimi处理。Kimi在中文长文本处理方面处于全球领先地位，擅长文档摘要、论文分析、合同审查等需要大量上下文记忆的场景。Kimi还支持联网搜索、文件上传等多种功能，是国内最受欢迎的AI助手之一。",
+    "features": ["200万字超长上下文", "文档深度分析", "论文阅读与总结", "联网搜索", "文件上传与处理", "中文写作优化"],
+    "tags": ["长文本", "文档分析", "阅读", "国产"],
+    "officialDocs": "https://kimi.moonshot.cn",
+    "website": "https://kimi.moonshot.cn",
+    "isFree": true,
+    "popularity": 90,
+    "releaseDate": "2023-10",
+    "resources": [
+      {
+        "id": "res-kimi-1",
+        "type": "video",
+        "title": "Kimi使用教程：200万字长文本处理实战",
+        "source": "bilibili",
+        "url": "https://www.bilibili.com/video/BV1Hb421Y7Nh",
+        "bvid": "BV1Hb421Y7Nh",
+        "duration": "30:00",
+        "difficulty": "beginner"
+      },
+      {
+        "id": "res-kimi-2",
+        "type": "video",
+        "title": "Kimi论文阅读与学术写作指南",
+        "source": "bilibili",
+        "url": "https://www.bilibili.com/video/BV19t421K79S",
+        "bvid": "BV19t421K79S",
+        "duration": "22:00",
+        "difficulty": "intermediate"
+      }
+    ]
+  },
+  {
+    "id": "doubao",
+    "name": "豆包",
+    "icon": "🫘",
+    "vendor": "字节跳动",
+    "category": "text-generation",
+    "difficulty": "beginner",
+    "shortDescription": "字节跳动推出的日常AI助手，中文对话体验出色，功能全面免费",
+    "longDescription": "豆包是字节跳动推出的AI对话助手，背靠字节系强大的技术和内容生态。豆包支持文字对话、语音输入、图像生成等多种交互方式，中文对话流畅自然。它深度整合了抖音、今日头条等内容平台，能够提供丰富的信息服务。豆包完全免费使用，在移动端体验尤其出色，是国内用户量最大的AI助手产品之一。",
+    "features": ["多模态交互（文字/语音/图像）", "中文对话流畅自然", "内置AI绘画功能", "移动端体验优秀", "完全免费", "内容生态丰富"],
+    "tags": ["对话", "多模态", "免费", "国产"],
+    "officialDocs": "https://www.doubao.com",
+    "website": "https://www.doubao.com",
+    "isFree": true,
+    "popularity": 94,
+    "releaseDate": "2023-08",
+    "resources": [
+      {
+        "id": "res-doubao-1",
+        "type": "video",
+        "title": "豆包AI全面评测：字节跳动AI助手有多强？",
+        "source": "bilibili",
+        "url": "https://www.bilibili.com/video/BV1Gw411v7uF",
+        "bvid": "BV1Gw411v7uF",
+        "duration": "20:00",
+        "difficulty": "beginner"
+      },
+      {
+        "id": "res-doubao-2",
+        "type": "video",
+        "title": "豆包AI+飞书：打造AI办公工作流",
+        "source": "bilibili",
+        "url": "https://www.bilibili.com/video/BV1Fb421Y7Kp",
+        "bvid": "BV1Fb421Y7Kp",
+        "duration": "28:00",
+        "difficulty": "intermediate"
+      }
+    ]
+  },
+  {
+    "id": "midjourney",
+    "name": "Midjourney",
+    "icon": "🎨",
+    "vendor": "Midjourney",
+    "category": "image-processing",
+    "difficulty": "intermediate",
+    "shortDescription": "艺术风格AI图像生成标杆，以惊人的美学品质引领AI绘画潮流",
+    "longDescription": "Midjourney是AI图像生成领域的标杆产品，以其卓越的艺术美学品质闻名。它能够根据文字描述生成令人惊叹的图像，风格涵盖从超写实到抽象艺术的各种类型。Midjourney通过Discord平台提供服务，使用独特的命令式交互方式。其V6版本在图像质量、真实感和细节表现方面达到了前所未有的高度，是设计师、艺术家和创意工作者的必备工具。",
+    "features": ["卓越的艺术美学品质", "多样化的艺术风格", "高分辨率输出", "角色一致性", "图像变体和融合", "活跃的社区生态"],
+    "tags": ["绘画", "设计", "艺术", "创意"],
+    "officialDocs": "https://docs.midjourney.com",
+    "website": "https://www.midjourney.com",
+    "isFree": false,
+    "popularity": 97,
+    "releaseDate": "2022-07",
+    "resources": [
+      {
+        "id": "res-midjourney-1",
+        "type": "video",
+        "title": "Midjourney从零到精通：AI绘画完全指南",
+        "source": "bilibili",
+        "url": "https://www.bilibili.com/video/BV1eM411L7Qr",
+        "bvid": "BV1eM411L7Qr",
+        "duration": "60:00",
+        "difficulty": "beginner"
+      },
+      {
+        "id": "res-midjourney-2",
+        "type": "video",
+        "title": "Midjourney高级参数与风格化技巧",
+        "source": "bilibili",
+        "url": "https://www.bilibili.com/video/BV17x4y1S7dN",
+        "bvid": "BV17x4y1S7dN",
+        "duration": "35:00",
+        "difficulty": "advanced"
+      },
+      {
+        "id": "res-midjourney-3",
+        "type": "doc",
+        "title": "Midjourney官方提示词指南",
+        "source": "official",
+        "url": "https://docs.midjourney.com/docs/prompts",
+        "difficulty": "intermediate"
+      }
+    ]
+  },
+  {
+    "id": "stable-diffusion",
+    "name": "Stable Diffusion",
+    "icon": "🖼️",
+    "vendor": "Stability AI",
+    "category": "image-processing",
+    "difficulty": "advanced",
+    "shortDescription": "最流行的开源AI图像生成模型，支持本地部署和高度自定义",
+    "longDescription": "Stable Diffusion是Stability AI开发的开源图像生成模型，是AI绘画领域的基石。与Midjourney等闭源产品不同，SD完全开源，可以本地部署运行，支持各种自定义插件和模型微调。最新版本SD3在图像质量、文本理解能力和多主体生成方面有了巨大提升。配合ComfyUI或Automatic1111等界面工具，用户可以构建复杂的AI图像生成工作流，实现无限创意可能。",
+    "features": ["完全开源可部署", "支持模型微调和定制", "丰富的社区模型生态", "ControlNet精细控制", "Inpainting/Outpainting", "隐私数据本地处理"],
+    "tags": ["开源", "绘画", "本地部署", "自定义"],
+    "officialDocs": "https://stability.ai/docs",
+    "website": "https://stability.ai",
+    "isFree": true,
+    "popularity": 93,
+    "releaseDate": "2022-08",
+    "resources": [
+      {
+        "id": "res-sd-1",
+        "type": "video",
+        "title": "Stable Diffusion WebUI完整安装与入门教程",
+        "source": "bilibili",
+        "url": "https://www.bilibili.com/video/BV1fs4y1W79k",
+        "bvid": "BV1fs4y1W79k",
+        "duration": "55:00",
+        "difficulty": "beginner"
+      },
+      {
+        "id": "res-sd-2",
+        "type": "video",
+        "title": "Stable Diffusion ControlNet完全指南",
+        "source": "bilibili",
+        "url": "https://www.bilibili.com/video/BV1Ju4y1a7aE",
+        "bvid": "BV1Ju4y1a7aE",
+        "duration": "42:00",
+        "difficulty": "advanced"
+      },
+      {
+        "id": "res-sd-3",
+        "type": "doc",
+        "title": "Stable Diffusion官方技术文档",
+        "source": "official",
+        "url": "https://huggingface.co/docs/diffusers/index",
+        "difficulty": "advanced"
+      }
+    ]
+  },
+  {
+    "id": "comfyui",
+    "name": "ComfyUI",
+    "icon": "🔧",
+    "vendor": "开源社区",
+    "category": "image-processing",
+    "difficulty": "advanced",
+    "shortDescription": "节点式AI图像生成工作流工具，灵活强大的可视化AI创作平台",
+    "longDescription": "ComfyUI是一个基于节点的AI图像生成工作流工具，为用户提供了前所未有的灵活性和控制力。通过拖拽和连接节点，用户可以构建复杂的图像生成流程，包括文生图、图生图、ControlNet控制、图像放大、视频生成等。ComfyUI的节点式架构使得分享和复现工作流变得极其简单，社区贡献了大量高质量的工作流模板。对于追求专业级AI图像生成的用户来说，ComfyUI是终极选择。",
+    "features": ["可视化节点式工作流", "高度灵活的流程定制", "社区工作流模板分享", "支持所有主流SD模型", "批量生成与自动化", "视频生成支持"],
+    "tags": ["工作流", "节点", "高级", "定制"],
+    "officialDocs": "https://docs.comfy.org",
+    "website": "https://github.com/comfyanonymous/ComfyUI",
+    "isFree": true,
+    "popularity": 85,
+    "releaseDate": "2023-01",
+    "resources": [
+      {
+        "id": "res-comfyui-1",
+        "type": "video",
+        "title": "ComfyUI从零开始：AI绘画工作流入门",
+        "source": "bilibili",
+        "url": "https://www.bilibili.com/video/BV1Uh4y1T7Bm",
+        "bvid": "BV1Uh4y1T7Bm",
+        "duration": "48:00",
+        "difficulty": "beginner"
+      },
+      {
+        "id": "res-comfyui-2",
+        "type": "video",
+        "title": "ComfyUI进阶：构建高效AI绘画工作流",
+        "source": "bilibili",
+        "url": "https://www.bilibili.com/video/BV1Mb421a7LK",
+        "bvid": "BV1Mb421a7LK",
+        "duration": "38:00",
+        "difficulty": "advanced"
+      }
+    ]
+  },
+  {
+    "id": "dalle3",
+    "name": "DALL-E 3",
+    "icon": "🖌️",
+    "vendor": "OpenAI",
+    "category": "image-processing",
+    "difficulty": "beginner",
+    "shortDescription": "对话式AI图像生成，自然语言理解出色，上手极其简单",
+    "longDescription": "DALL-E 3是OpenAI推出的最新AI图像生成模型，深度集成在ChatGPT中。它最大的特点是出色的自然语言理解能力——用户只需要用日常语言描述想要的画面，DALL-E 3就能准确理解并生成高质量图像。它擅长处理复杂的文字描述、精确的构图要求和风格化指令。DALL-E 3还支持图像编辑和安全的内容审核机制，是入门AI绘画的最佳选择之一。",
+    "features": ["自然语言精准理解", "对话式图像生成", "高质量细节呈现", "文字渲染能力", "安全内容过滤", "与ChatGPT深度集成"],
+    "tags": ["对话式", "易用", "精准", "绘画"],
+    "officialDocs": "https://platform.openai.com/docs/guides/images",
+    "website": "https://openai.com/dall-e-3",
+    "isFree": false,
+    "popularity": 88,
+    "releaseDate": "2023-10",
+    "resources": [
+      {
+        "id": "res-dalle-1",
+        "type": "video",
+        "title": "DALL-E 3完整使用指南：ChatGPT内置AI绘画",
+        "source": "bilibili",
+        "url": "https://www.bilibili.com/video/BV1N94y1q72H",
+        "bvid": "BV1N94y1q72H",
+        "duration": "25:00",
+        "difficulty": "beginner"
+      },
+      {
+        "id": "res-dalle-2",
+        "type": "video",
+        "title": "DALL-E 3进阶技巧：精准控制AI出图",
+        "source": "bilibili",
+        "url": "https://www.bilibili.com/video/BV1ew411N7ET",
+        "bvid": "BV1ew411N7ET",
+        "duration": "20:00",
+        "difficulty": "intermediate"
+      }
+    ]
+  },
+  {
+    "id": "dreamina",
+    "name": "即梦Dreamina",
+    "icon": "✨",
+    "vendor": "字节跳动",
+    "category": "image-processing",
+    "difficulty": "beginner",
+    "shortDescription": "字节出品的国产AI图像生成工具，中文友好，免费易用",
+    "longDescription": "即梦（Dreamina）是字节跳动推出的AI图像和视频生成平台，主打中文友好和免费易用。它支持文生图、图生图、AI视频生成等多种功能，提供了丰富的风格模板和直观的操作界面。即梦最大的优势是完全免费使用，生成速度快，并且与抖音等字节系产品深度整合，方便内容创作者快速产出视觉素材。对中文提示词的理解能力尤其出色。",
+    "features": ["中文提示词优化", "文生图/图生图", "AI视频生成", "丰富风格模板", "完全免费", "与抖音生态整合"],
+    "tags": ["国产", "免费", "易用", "绘画"],
+    "officialDocs": "https://dreamina.jianying.com",
+    "website": "https://dreamina.jianying.com",
+    "isFree": true,
+    "popularity": 87,
+    "releaseDate": "2024-01",
+    "resources": [
+      {
+        "id": "res-dreamina-1",
+        "type": "video",
+        "title": "即梦Dreamina上手教程：免费AI绘画神器",
+        "source": "bilibili",
+        "url": "https://www.bilibili.com/video/BV18q421w7KL",
+        "bvid": "BV18q421w7KL",
+        "duration": "18:00",
+        "difficulty": "beginner"
+      },
+      {
+        "id": "res-dreamina-2",
+        "type": "video",
+        "title": "即梦AI视频生成：把图片变成动态视频",
+        "source": "bilibili",
+        "url": "https://www.bilibili.com/video/BV1bT42127Bw",
+        "bvid": "BV1bT42127Bw",
+        "duration": "22:00",
+        "difficulty": "intermediate"
+      }
+    ]
+  },
+  {
+    "id": "github-copilot",
+    "name": "GitHub Copilot",
+    "icon": "👨‍💻",
+    "vendor": "GitHub/微软",
+    "category": "code-assistant",
+    "difficulty": "beginner",
+    "shortDescription": "最强IDE代码补全工具，深度集成开发环境，大幅提升编码效率",
+    "longDescription": "GitHub Copilot是由GitHub和OpenAI联合推出的AI编程助手，深度集成在VS Code、JetBrains等主流IDE中。它能够根据代码上下文实时提供代码补全建议，支持几乎所有编程语言。Copilot不仅能完成简单的代码片段，还能根据注释生成完整函数、编写测试用例、解释代码逻辑。最新版本支持多文件编辑、Agent模式等高级功能，是全球最受欢迎的AI编程工具。",
+    "features": ["智能代码自动补全", "多语言支持", "注释生成代码", "测试用例生成", "代码解释与重构", "Agent模式多文件编辑"],
+    "tags": ["编程", "IDE", "代码补全", "效率"],
+    "officialDocs": "https://docs.github.com/en/copilot",
+    "website": "https://github.com/features/copilot",
+    "isFree": false,
+    "popularity": 98,
+    "releaseDate": "2022-06",
+    "resources": [
+      {
+        "id": "res-copilot-1",
+        "type": "video",
+        "title": "GitHub Copilot完整教程：AI辅助编程入门",
+        "source": "bilibili",
+        "url": "https://www.bilibili.com/video/BV1nM4y1m7XG",
+        "bvid": "BV1nM4y1m7XG",
+        "duration": "35:00",
+        "difficulty": "beginner"
+      },
+      {
+        "id": "res-copilot-2",
+        "type": "video",
+        "title": "Copilot高级技巧：让AI写出更好的代码",
+        "source": "bilibili",
+        "url": "https://www.bilibili.com/video/BV1hN41157Z5",
+        "bvid": "BV1hN41157Z5",
+        "duration": "28:00",
+        "difficulty": "intermediate"
+      },
+      {
+        "id": "res-copilot-3",
+        "type": "doc",
+        "title": "GitHub Copilot官方文档",
+        "source": "official",
+        "url": "https://docs.github.com/en/copilot/getting-started-with-github-copilot",
+        "difficulty": "beginner"
+      }
+    ]
+  },
+  {
+    "id": "cursor",
+    "name": "Cursor",
+    "icon": "🖱️",
+    "vendor": "Anysphere",
+    "category": "code-assistant",
+    "difficulty": "intermediate",
+    "shortDescription": "AI原生代码编辑器，重新定义编程体验，上下文理解能力出众",
+    "longDescription": "Cursor是基于VS Code深度改造的AI原生代码编辑器，将AI能力从简单的代码补全提升到了全新的高度。它能够理解整个代码库的上下文，支持多文件编辑、智能对话、代码审查等功能。Cursor的独特之处在于其Agent模式，AI可以像开发者一样理解项目结构、修改多个文件、运行终端命令。许多开发者表示Cursor让编程效率提升了数倍，是目前最受欢迎的AI编程工具之一。",
+    "features": ["全代码库上下文理解", "Agent模式自主编程", "多文件同时编辑", "智能对话与问答", "代码审查与优化", "终端命令自动执行"],
+    "tags": ["编程", "编辑器", "Agent", "效率"],
+    "officialDocs": "https://docs.cursor.com",
+    "website": "https://cursor.com",
+    "isFree": true,
+    "popularity": 96,
+    "releaseDate": "2023-08",
+    "resources": [
+      {
+        "id": "res-cursor-1",
+        "type": "video",
+        "title": "Cursor上手指南：AI编程编辑器新体验",
+        "source": "bilibili",
+        "url": "https://www.bilibili.com/video/BV1cb421h7Sv",
+        "bvid": "BV1cb421h7Sv",
+        "duration": "32:00",
+        "difficulty": "beginner"
+      },
+      {
+        "id": "res-cursor-2",
+        "type": "video",
+        "title": "Cursor Agent模式实战：让AI帮你写完整项目",
+        "source": "bilibili",
+        "url": "https://www.bilibili.com/video/BV1Mp4y1m7aG",
+        "bvid": "BV1Mp4y1m7aG",
+        "duration": "40:00",
+        "difficulty": "advanced"
+      }
+    ]
+  },
+  {
+    "id": "codebuddy",
+    "name": "CodeBuddy",
+    "icon": "🤝",
+    "vendor": "腾讯",
+    "category": "code-assistant",
+    "difficulty": "beginner",
+    "shortDescription": "腾讯推出的AI编程助手，深度理解中文需求，覆盖研发全流程",
+    "longDescription": "CodeBuddy是腾讯推出的AI智能编程助手，定位为开发者的AI搭档。它不仅支持代码补全和生成，还能理解中文需求描述，自动完成从需求分析到代码实现的全流程。CodeBuddy深度集成在腾讯云开发环境中，支持多种编程语言和框架，特别在微信小程序、前端开发和企业级应用开发方面有独特优势。作为国产AI编程工具的代表，CodeBuddy对中文开发场景的适配最为出色。",
+    "features": ["中文需求理解精准", "全流程研发支持", "微信小程序开发优化", "代码质量审查", "多语言框架支持", "腾讯云生态集成"],
+    "tags": ["编程", "国产", "中文", "腾讯"],
+    "officialDocs": "https://copilot.tencent.com/docs",
+    "website": "https://copilot.tencent.com",
+    "isFree": true,
+    "popularity": 80,
+    "releaseDate": "2024-06",
+    "resources": [
+      {
+        "id": "res-codebuddy-1",
+        "type": "video",
+        "title": "CodeBuddy使用教程：腾讯AI编程助手体验",
+        "source": "bilibili",
+        "url": "https://www.bilibili.com/video/BV17x4y1S7dN",
+        "bvid": "BV17x4y1S7dN",
+        "duration": "25:00",
+        "difficulty": "beginner"
+      }
+    ]
+  },
+  {
+    "id": "tongyi-lingma",
+    "name": "通义灵码",
+    "icon": "💡",
+    "vendor": "阿里",
+    "category": "code-assistant",
+    "difficulty": "beginner",
+    "shortDescription": "阿里推出的免费AI编程助手，支持多种IDE和编程语言",
+    "longDescription": "通义灵码是阿里巴巴推出的AI编程助手，基于通义大模型打造。它免费向开发者开放，支持VS Code、JetBrains等主流IDE。通义灵码在Java和前端开发方面表现突出，能够理解中文技术文档和需求描述，提供精准的代码建议。它还具有代码解释、错误诊断、代码翻译等实用功能，特别适合国内开发者的编程习惯和场景。",
+    "features": ["支持主流IDE", "Java/前端开发优化", "代码解释与诊断", "免费使用", "中文技术文档理解", "代码翻译"],
+    "tags": ["编程", "免费", "国产", "Java"],
+    "officialDocs": "https://help.aliyun.com/document_detail/2590615.html",
+    "website": "https://tongyi.aliyun.com/lingma",
+    "isFree": true,
+    "popularity": 82,
+    "releaseDate": "2023-11",
+    "resources": [
+      {
+        "id": "res-lingma-1",
+        "type": "video",
+        "title": "通义灵码安装与使用教程：免费AI编程助手",
+        "source": "bilibili",
+        "url": "https://www.bilibili.com/video/BV1f94y1n7dN",
+        "bvid": "BV1f94y1n7dN",
+        "duration": "20:00",
+        "difficulty": "beginner"
+      }
+    ]
+  },
+  {
+    "id": "runway",
+    "name": "Runway",
+    "icon": "🎬",
+    "vendor": "Runway",
+    "category": "audio-video",
+    "difficulty": "intermediate",
+    "shortDescription": "专业级AI视频生成与编辑平台，引领AI视频创作浪潮",
+    "longDescription": "Runway是全球领先的AI视频创作平台，提供从文生视频、图生视频到视频编辑的全套AI工具。其Gen系列模型不断刷新AI视频生成的质量上限，最新版本支持生成高分辨率、高一致性的长视频。Runway还提供绿幕移除、运动追踪、超分辨率等专业视频编辑功能。它是众多视频创作者、广告公司和电影制作人的首选AI视频工具，也是Stable Diffusion的原始开发商之一。",
+    "features": ["文生视频/图生视频", "高画质长视频生成", "视频风格转换", "专业编辑工具集", "团队协作功能", "API接口开放"],
+    "tags": ["视频", "创作", "编辑", "专业"],
+    "officialDocs": "https://docs.runwayml.com",
+    "website": "https://runwayml.com",
+    "isFree": false,
+    "popularity": 90,
+    "releaseDate": "2023-03",
+    "resources": [
+      {
+        "id": "res-runway-1",
+        "type": "video",
+        "title": "Runway Gen-3完整教程：AI视频生成入门到精通",
+        "source": "bilibili",
+        "url": "https://www.bilibili.com/video/BV1Yy411e7SF",
+        "bvid": "BV1Yy411e7SF",
+        "duration": "38:00",
+        "difficulty": "beginner"
+      },
+      {
+        "id": "res-runway-2",
+        "type": "video",
+        "title": "Runway专业视频编辑功能详解",
+        "source": "bilibili",
+        "url": "https://www.bilibili.com/video/BV1Si421S7Dn",
+        "bvid": "BV1Si421S7Dn",
+        "duration": "30:00",
+        "difficulty": "intermediate"
+      }
+    ]
+  },
+  {
+    "id": "suno",
+    "name": "Suno",
+    "icon": "🎵",
+    "vendor": "Suno",
+    "category": "audio-video",
+    "difficulty": "beginner",
+    "shortDescription": "AI音乐生成神器，一键创作完整歌曲，让音乐创作零门槛",
+    "longDescription": "Suno是当前最热门的AI音乐生成工具，能够根据文字描述或歌词自动创作完整的歌曲，包括旋律、伴奏和人声。用户只需描述想要的音乐风格（如\"欢快的流行歌曲，钢琴伴奏\"）或输入歌词，Suno就能在几秒内生成两首完整的歌曲。Suno生成的音乐质量令人惊叹，连专业音乐人都对它的创作能力赞叹不已。它彻底降低了音乐创作的门槛，让人人都能成为音乐制作人。",
+    "features": ["文字描述生成音乐", "歌词配乐", "多种音乐风格", "完整歌曲（含人声）", "快速生成（几秒）", "可下载分享"],
+    "tags": ["音乐", "创作", "歌曲", "免费"],
+    "officialDocs": "https://suno.com",
+    "website": "https://suno.com",
+    "isFree": true,
+    "popularity": 91,
+    "releaseDate": "2023-12",
+    "resources": [
+      {
+        "id": "res-suno-1",
+        "type": "video",
+        "title": "Suno AI音乐生成完整教程：零基础创作音乐",
+        "source": "bilibili",
+        "url": "https://www.bilibili.com/video/BV1Vt421578Q",
+        "bvid": "BV1Vt421578Q",
+        "duration": "25:00",
+        "difficulty": "beginner"
+      },
+      {
+        "id": "res-suno-2",
+        "type": "video",
+        "title": "Suno进阶技巧：如何生成高质量AI音乐",
+        "source": "bilibili",
+        "url": "https://www.bilibili.com/video/BV1hm421u7vY",
+        "bvid": "BV1hm421u7vY",
+        "duration": "22:00",
+        "difficulty": "intermediate"
+      }
+    ]
+  },
+  {
+    "id": "jianying-ai",
+    "name": "剪映AI",
+    "icon": "✂️",
+    "vendor": "字节跳动",
+    "category": "audio-video",
+    "difficulty": "beginner",
+    "shortDescription": "国民级视频剪辑工具，AI功能强大，一键智能剪辑出片",
+    "longDescription": "剪映是字节跳动推出的国民级视频剪辑工具，其AI功能在行业内处于领先地位。AI智能字幕能自动识别语音并生成字幕，AI配音提供多种风格的语音合成，AI调色和AI美颜让画面效果一键升级。最新版本还加入了AI数字人、AI文案生成、AI视频模板等创新功能。剪映完全免费，操作简单直观，是短视频创作者最常用的工具之一，尤其适合抖音等内容平台的创作。",
+    "features": ["AI智能字幕生成", "AI语音合成配音", "AI调色与美颜", "AI数字人播报", "AI视频模板", "一键智能剪辑"],
+    "tags": ["视频", "剪辑", "字幕", "国产"],
+    "officialDocs": "https://www.capcut.cn",
+    "website": "https://www.capcut.cn",
+    "isFree": true,
+    "popularity": 95,
+    "releaseDate": "2020-05",
+    "resources": [
+      {
+        "id": "res-jianying-1",
+        "type": "video",
+        "title": "剪映AI功能全解析：智能剪辑实战教程",
+        "source": "bilibili",
+        "url": "https://www.bilibili.com/video/BV12T421m7dK",
+        "bvid": "BV12T421m7dK",
+        "duration": "30:00",
+        "difficulty": "beginner"
+      },
+      {
+        "id": "res-jianying-2",
+        "type": "video",
+        "title": "剪映AI数字人制作：零基础做口播视频",
+        "source": "bilibili",
+        "url": "https://www.bilibili.com/video/BV1aN4y1U7Fz",
+        "bvid": "BV1aN4y1U7Fz",
+        "duration": "25:00",
+        "difficulty": "intermediate"
+      }
+    ]
+  },
+  {
+    "id": "notion-ai",
+    "name": "Notion AI",
+    "icon": "📝",
+    "vendor": "Notion",
+    "category": "productivity",
+    "difficulty": "beginner",
+    "shortDescription": "文档协作与AI写作的完美结合，让知识管理更智能",
+    "longDescription": "Notion AI是集成在Notion文档协作平台中的AI助手，将AI能力无缝嵌入到日常文档工作中。它能在文档中直接调用AI进行写作、总结、翻译、头脑风暴等操作。Notion AI深度理解文档上下文，可以基于已有内容进行扩展和改写。结合Notion强大的知识管理和项目管理能力，Notion AI正在重新定义团队协作的方式，让文档工作从\"写\"变成了\"对话\"。",
+    "features": ["文档内AI写作辅助", "智能总结与提取", "多语言翻译", "头脑风暴与创意生成", "代码解释与生成", "数据库AI分析"],
+    "tags": ["文档", "写作", "协作", "效率"],
+    "officialDocs": "https://www.notion.so/help/guides/category/ai",
+    "website": "https://www.notion.so/product/ai",
+    "isFree": false,
+    "popularity": 86,
+    "releaseDate": "2023-02",
+    "resources": [
+      {
+        "id": "res-notion-1",
+        "type": "video",
+        "title": "Notion AI完全指南：让文档工作智能化",
+        "source": "bilibili",
+        "url": "https://www.bilibili.com/video/BV1oN411H7Gk",
+        "bvid": "BV1oN411H7Gk",
+        "duration": "28:00",
+        "difficulty": "beginner"
+      },
+      {
+        "id": "res-notion-2",
+        "type": "video",
+        "title": "Notion AI+自动化：打造高效知识管理工作流",
+        "source": "bilibili",
+        "url": "https://www.bilibili.com/video/BV1Dp421U7hn",
+        "bvid": "BV1Dp421U7hn",
+        "duration": "35:00",
+        "difficulty": "intermediate"
+      }
+    ]
+  },
+  {
+    "id": "gamma",
+    "name": "Gamma",
+    "icon": "📊",
+    "vendor": "Gamma",
+    "category": "productivity",
+    "difficulty": "beginner",
+    "shortDescription": "AI一键生成精美演示文稿，让PPT制作从小时缩短到分钟",
+    "longDescription": "Gamma是一款革命性的AI演示文稿生成工具，彻底改变了传统PPT制作的流程。用户只需输入一个主题或一段文字，Gamma就能自动生成设计精美、内容丰富的演示文稿，包含合适的排版、配图和动画效果。它支持在线演示和分享，团队可以实时协作编辑。Gamma的出现让演示文稿制作从耗时数小时的工作变成了几分钟的对话，特别适合需要快速产出高质量演示内容的场景。",
+    "features": ["AI一键生成演示文稿", "精美设计自动排版", "在线演示与分享", "团队实时协作", "多种模板和主题", "支持嵌入多媒体"],
+    "tags": ["PPT", "演示", "设计", "效率"],
+    "officialDocs": "https://gamma.app/docs",
+    "website": "https://gamma.app",
+    "isFree": true,
+    "popularity": 84,
+    "releaseDate": "2023-06",
+    "resources": [
+      {
+        "id": "res-gamma-1",
+        "type": "video",
+        "title": "Gamma使用教程：AI帮你10秒做出精美PPT",
+        "source": "bilibili",
+        "url": "https://www.bilibili.com/video/BV1FH4y1J7Jk",
+        "bvid": "BV1FH4y1J7Jk",
+        "duration": "18:00",
+        "difficulty": "beginner"
+      },
+      {
+        "id": "res-gamma-2",
+        "type": "video",
+        "title": "Gamma进阶玩法：AI演示文稿的无限可能",
+        "source": "bilibili",
+        "url": "https://www.bilibili.com/video/BV1r4421D7Pk",
+        "bvid": "BV1r4421D7Pk",
+        "duration": "20:00",
+        "difficulty": "intermediate"
+      }
+    ]
+  },
+  {
+    "id": "perplexity",
+    "name": "Perplexity",
+    "icon": "🔎",
+    "vendor": "Perplexity",
+    "category": "productivity",
+    "difficulty": "beginner",
+    "shortDescription": "AI对话式搜索引擎，实时联网获取信息并标注来源",
+    "longDescription": "Perplexity是一款革命性的AI搜索引擎，它将传统搜索与AI对话结合，为用户提供带有准确来源引用的答案。不同于传统搜索引擎给出链接列表，Perplexity直接回答用户的问题，并明确标注每条信息的来源。它支持实时联网搜索、学术论文检索、视频内容搜索等多种搜索模式。Perplexity正在改变人们获取信息的方式，被誉为\"Google的挑战者\"。",
+    "features": ["对话式精准搜索", "信息来源标注", "实时联网查询", "学术论文检索", "多语言搜索结果", "搜索历史管理"],
+    "tags": ["搜索", "研究", "信息", "效率"],
+    "officialDocs": "https://docs.perplexity.ai",
+    "website": "https://www.perplexity.ai",
+    "isFree": true,
+    "popularity": 89,
+    "releaseDate": "2023-01",
+    "resources": [
+      {
+        "id": "res-perplexity-1",
+        "type": "video",
+        "title": "Perplexity完全使用指南：AI搜索的正确打开方式",
+        "source": "bilibili",
+        "url": "https://www.bilibili.com/video/BV1Nf421Z7Jr",
+        "bvid": "BV1Nf421Z7Jr",
+        "duration": "22:00",
+        "difficulty": "beginner"
+      },
+      {
+        "id": "res-perplexity-2",
+        "type": "video",
+        "title": "Perplexity学术研究技巧：用AI加速文献检索",
+        "source": "bilibili",
+        "url": "https://www.bilibili.com/video/BV1b94y1n7WN",
+        "bvid": "BV1b94y1n7WN",
+        "duration": "20:00",
+        "difficulty": "intermediate"
+      }
+    ]
+  }
+]

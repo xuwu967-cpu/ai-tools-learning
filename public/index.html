@@ -1,0 +1,1154 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<meta name="description" content="AI学堂 - 系统学习AI工具的导航平台"/>
+<title>AI学堂 - 系统学习AI工具</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+tailwind.config = {
+  theme: {
+    extend: {
+      colors: { 'brand-blue': { 50:'#eff6ff',100:'#dbeafe',200:'#bfdbfe',300:'#93c5fd',400:'#60a5fa',500:'#3b82f6',600:'#2563eb',700:'#1d4ed8',800:'#1e40af',900:'#1e3a8a' }},
+      animation: { 'fade-in': 'fadeIn 0.5s ease-out', 'slide-down': 'slideDown 0.3s ease-out' },
+      keyframes: { fadeIn: { '0%':{opacity:0,transform:'translateY(10px)'}, '100%':{opacity:1,transform:'translateY(0)'} }, slideDown: { '0%':{opacity:0,transform:'translateY(-10px)'}, '100%':{opacity:1,transform:'translateY(0)'} } }
+    }
+  }
+}
+</script>
+<script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<style>
+*,::before,::after{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,'Noto Sans',sans-serif;-webkit-font-smoothing:antialiased}
+#root{min-height:100vh;display:flex;flex-direction:column}
+.line-clamp-2{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.line-clamp-3{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.modal-overlay{animation:fadeIn .2s ease-out}
+.spin{animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body><div id="root"></div></body>
+<script>
+const { useState, useEffect, useMemo, useCallback, createContext, useContext, useRef } = React;
+
+// ═══════════════════════════════════════════════════════════
+// API Layer
+// ═══════════════════════════════════════════════════════════
+const API_BASE = '/api';
+const Api = {
+  getToken: () => localStorage.getItem('ai_school_token'),
+  setToken: (t) => localStorage.setItem('ai_school_token', t),
+  clearToken: () => localStorage.removeItem('ai_school_token'),
+  getUser: () => { try { return JSON.parse(localStorage.getItem('ai_school_user')); } catch { return null; } },
+  setUser: (u) => localStorage.setItem('ai_school_user', JSON.stringify(u)),
+  clearUser: () => localStorage.removeItem('ai_school_user'),
+  headers: () => {
+    const h = { 'Content-Type': 'application/json' };
+    const token = Api.getToken();
+    if (token) h['Authorization'] = 'Bearer ' + token;
+    return h;
+  },
+  async get(path) {
+    const res = await fetch(API_BASE + path, { headers: Api.headers() });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || '请求失败');
+    return data;
+  },
+  async post(path, body) {
+    const res = await fetch(API_BASE + path, { method: 'POST', headers: Api.headers(), body: JSON.stringify(body) });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || '请求失败');
+    return data;
+  },
+  async put(path, body) {
+    const res = await fetch(API_BASE + path, { method: 'PUT', headers: Api.headers(), body: JSON.stringify(body) });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || '请求失败');
+    return data;
+  },
+  async del(path) {
+    const res = await fetch(API_BASE + path, { method: 'DELETE', headers: Api.headers() });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || '请求失败');
+    return data;
+  }
+};
+
+// ═══════════════════════════════════════════════════════════
+// Auth Context & Hooks
+// ═══════════════════════════════════════════════════════════
+const AuthContext = createContext(null);
+
+function AuthProvider({ children }) {
+  const [user, setUser] = useState(() => Api.getUser());
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+
+  const login = useCallback(async (username, password) => {
+    setLoading(true); setError('');
+    try {
+      const data = await Api.post('/auth/login', { username, password });
+      Api.setToken(data.token);
+      Api.setUser(data.user);
+      setUser(data.user);
+      return true;
+    } catch (e) { setError(e.message); return false; }
+    finally { setLoading(false); }
+  }, []);
+
+  const register = useCallback(async (username, password, email) => {
+    setLoading(true); setError('');
+    try {
+      const data = await Api.post('/auth/register', { username, password, email });
+      Api.setToken(data.token);
+      Api.setUser(data.user);
+      setUser(data.user);
+      return true;
+    } catch (e) { setError(e.message); return false; }
+    finally { setLoading(false); }
+  }, []);
+
+  const logout = useCallback(() => {
+    Api.clearToken();
+    Api.clearUser();
+    setUser(null);
+  }, []);
+
+  const isAdmin = user && user.role === 'admin';
+
+  return React.createElement(AuthContext.Provider, { value: { user, login, register, logout, isAdmin, loading, error, setError } }, children);
+}
+
+function useAuth() { return useContext(AuthContext); }
+
+// ═══════════════════════════════════════════════════════════
+// Data Hooks (fetch from API)
+// ═══════════════════════════════════════════════════════════
+function useTools() {
+  const [tools, setTools] = useState([]);
+  const [categories, setCategories] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const refresh = useCallback(async () => {
+    setLoading(true);
+    try {
+      const [tData, cData] = await Promise.all([
+        Api.get('/tools'),
+        Api.get('/tools/meta/categories')
+      ]);
+      setTools(tData.tools || []);
+      setCategories(cData.categories || []);
+    } catch (e) { console.error('加载工具失败:', e); }
+    finally { setLoading(false); }
+  }, []);
+  useEffect(() => { refresh(); }, [refresh]);
+  return { tools, categories, loading, refresh };
+}
+
+function usePaths() {
+  const [paths, setPaths] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const refresh = useCallback(async () => {
+    setLoading(true);
+    try {
+      const data = await Api.get('/paths');
+      setPaths(data.paths || []);
+    } catch (e) { console.error('加载路径失败:', e); }
+    finally { setLoading(false); }
+  }, []);
+  useEffect(() => { refresh(); }, [refresh]);
+  return { paths, loading, refresh };
+}
+
+// ═══════════════════════════════════════════════════════════
+// Local Config (no API needed)
+// ═══════════════════════════════════════════════════════════
+const DIFF_CFG = {
+  beginner:{label:'初级',color:'green',bg:'bg-green-100',text:'text-green-700'},
+  intermediate:{label:'中级',color:'blue',bg:'bg-blue-100',text:'text-blue-700'},
+  advanced:{label:'高级',color:'purple',bg:'bg-purple-100',text:'text-purple-700'},
+};
+const CAT_COLORS = {
+  'text-generation':{bg:'bg-blue-100',text:'text-blue-700',border:'border-blue-300'},
+  'image-processing':{bg:'bg-purple-100',text:'text-purple-700',border:'border-purple-300'},
+  'code-assistant':{bg:'bg-green-100',text:'text-green-700',border:'border-green-300'},
+  'audio-video':{bg:'bg-orange-100',text:'text-orange-700',border:'border-orange-300'},
+  'productivity':{bg:'bg-yellow-100',text:'text-yellow-700',border:'border-yellow-300'},
+};
+
+// ═══════════════════════════════════════════════════════════
+// Router
+// ═══════════════════════════════════════════════════════════
+function useRouter() {
+  const [page, setPage] = useState('home');
+  const [params, setParams] = useState({});
+  useEffect(() => {
+    function parse() {
+      const h = window.location.hash.replace(/^#\/?/,'') || 'home';
+      const [p, ...rest] = h.split('/');
+      const pr = {};
+      if (rest.length) pr.toolId = rest[0];
+      if (rest.length>1) pr.pathId = rest[1];
+      setPage(p);
+      setParams(pr);
+    }
+    parse();
+    window.addEventListener('hashchange', parse);
+    return () => window.removeEventListener('hashchange', parse);
+  }, []);
+  const nav = useCallback((p) => { window.location.hash = '#' + p; }, []);
+  return { page, params, nav };
+}
+
+// ═══════════════════════════════════════════════════════════
+// Common Components
+// ═══════════════════════════════════════════════════════════
+function Badge({ children, bg, text }) {
+  return React.createElement('span', { className: `inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${bg} ${text}` }, children);
+}
+
+function Spinner() {
+  return React.createElement('div', { className: 'flex items-center justify-center py-20' },
+    React.createElement('div', { className: 'w-8 h-8 border-4 border-brand-blue-200 border-t-brand-blue-600 rounded-full spin' })
+  );
+}
+
+// ═══════════════════════════════════════════════════════════
+// Navbar with Auth
+// ═══════════════════════════════════════════════════════════
+function Navbar({ nav, onShowLogin, onShowRegister }) {
+  const { user, logout, isAdmin } = useAuth();
+  const [open, setOpen] = useState(false);
+  const [userMenu, setUserMenu] = useState(false);
+  const linkClass = "text-gray-600 hover:text-brand-blue-600 font-medium transition-colors";
+  const currentPath = window.location.hash.replace('#/','').split('/')[0] || 'home';
+
+  return React.createElement('nav', { className: 'bg-white/95 backdrop-blur-sm sticky top-0 z-50 border-b border-gray-100 shadow-sm' },
+    React.createElement('div', { className: 'max-w-7xl mx-auto px-4 sm:px-6 lg:px-8' },
+      React.createElement('div', { className: 'flex items-center justify-between h-16' },
+        // Logo
+        React.createElement('a', { href:'#/', className: 'flex items-center gap-2 text-xl font-bold text-brand-blue-600' },
+          React.createElement('span', { className: 'w-8 h-8 bg-brand-blue-600 text-white rounded-lg flex items-center justify-center text-sm' }, 'AI'),
+          'AI学堂'
+        ),
+        // Desktop nav
+        React.createElement('div', { className: 'hidden md:flex items-center gap-8' },
+          React.createElement('a', { href:'#/', className: `${linkClass} ${currentPath==='home'?'text-brand-blue-600':''}` }, '首页'),
+          React.createElement('a', { href:'#/tools', className: `${linkClass} ${currentPath==='tools'?'text-brand-blue-600':''}` }, '工具库'),
+          React.createElement('a', { href:'#/paths', className: `${linkClass} ${currentPath==='paths'||currentPath==='path'?'text-brand-blue-600':''}` }, '学习路径'),
+          // User area
+          user
+            ? React.createElement('div', { className: 'relative' },
+                React.createElement('button', {
+                  onClick: () => setUserMenu(!userMenu),
+                  className: 'flex items-center gap-2 px-3 py-1.5 rounded-lg hover:bg-gray-100 transition-colors'
+                },
+                  React.createElement('span', { className: 'w-7 h-7 bg-brand-blue-100 text-brand-blue-700 rounded-full flex items-center justify-center text-xs font-bold' }, user.username[0].toUpperCase()),
+                  React.createElement('span', { className: 'text-sm font-medium text-gray-700' }, user.username),
+                  isAdmin && React.createElement('span', { className: 'text-xs bg-orange-100 text-orange-600 px-1.5 py-0.5 rounded' }, '管理员')
+                ),
+                userMenu && React.createElement('div', { className: 'absolute right-0 top-full mt-1 w-40 bg-white rounded-lg shadow-lg border border-gray-200 py-1 z-50' },
+                  isAdmin && React.createElement('a', { href:'#/admin', onClick:()=>setUserMenu(false), className: 'block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50' }, '⚙️ 后台管理'),
+                  React.createElement('button', { onClick:()=>{logout();setUserMenu(false);}, className: 'block w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-gray-50' }, '退出登录')
+                )
+              )
+            : React.createElement('div', { className: 'flex items-center gap-3' },
+                React.createElement('button', { onClick: onShowLogin, className: 'px-4 py-2 text-sm font-medium text-brand-blue-600 hover:bg-brand-blue-50 rounded-lg transition-colors' }, '登录'),
+                React.createElement('button', { onClick: onShowRegister, className: 'px-4 py-2 text-sm font-medium bg-brand-blue-600 text-white rounded-lg hover:bg-brand-blue-700 transition-colors' }, '注册')
+              )
+        ),
+        // Mobile hamburger
+        React.createElement('button', { className: 'md:hidden p-2 text-gray-600', onClick: () => setOpen(!open) },
+          React.createElement('svg', { className: 'w-6 h-6', fill:'none', stroke:'currentColor', viewBox:'0 0 24 24' },
+            open
+              ? React.createElement('path', { strokeLinecap:'round', strokeLinejoin:'round', strokeWidth:2, d:'M6 18L18 6M6 6l12 12' })
+              : React.createElement('path', { strokeLinecap:'round', strokeLinejoin:'round', strokeWidth:2, d:'M4 6h16M4 12h16M4 18h16' })
+          )
+        )
+      ),
+      // Mobile menu
+      open && React.createElement('div', { className: 'md:hidden py-4 border-t border-gray-100 animate-slide-down' },
+        React.createElement('div', { className: 'flex flex-col gap-3' },
+          React.createElement('a', { href:'#/', className:`${linkClass} py-2`, onClick:()=>setOpen(false) }, '首页'),
+          React.createElement('a', { href:'#/tools', className:`${linkClass} py-2`, onClick:()=>setOpen(false) }, '工具库'),
+          React.createElement('a', { href:'#/paths', className:`${linkClass} py-2`, onClick:()=>setOpen(false) }, '学习路径'),
+          user
+            ? React.createElement('div', { className: 'flex flex-col gap-2 pt-2 border-t border-gray-100' },
+                React.createElement('span', { className: 'text-sm text-gray-500' }, '已登录: ' + user.username),
+                isAdmin && React.createElement('a', { href:'#/admin', onClick:()=>setOpen(false), className: 'text-sm text-brand-blue-600' }, '⚙️ 后台管理'),
+                React.createElement('button', { onClick:()=>{logout();setOpen(false);}, className: 'text-sm text-red-600 text-left' }, '退出登录')
+              )
+            : React.createElement('div', { className: 'flex gap-3 pt-2 border-t border-gray-100' },
+                React.createElement('button', { onClick:()=>{onShowLogin();setOpen(false);}, className: 'flex-1 py-2 text-sm font-medium text-brand-blue-600 border border-brand-blue-200 rounded-lg' }, '登录'),
+                React.createElement('button', { onClick:()=>{onShowRegister();setOpen(false);}, className: 'flex-1 py-2 text-sm font-medium bg-brand-blue-600 text-white rounded-lg' }, '注册')
+              )
+        )
+      )
+    )
+  );
+}
+
+// ═══════════════════════════════════════════════════════════
+// Login & Register Modals
+// ═══════════════════════════════════════════════════════════
+function LoginModal({ onClose, onSwitchToRegister }) {
+  const { login, loading, error, setError } = useAuth();
+  const [username, setUsername] = useState('');
+  const [password, setPassword] = useState('');
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    if (!username || !password) { setError('请填写用户名和密码'); return; }
+    const ok = await login(username, password);
+    if (ok) onClose();
+  };
+
+  return React.createElement('div', { className: 'fixed inset-0 z-[100] flex items-center justify-center bg-black/40 modal-overlay', onClick: (e) => { if (e.target === e.currentTarget) onClose(); } },
+    React.createElement('div', { className: 'bg-white rounded-2xl shadow-2xl w-full max-w-sm mx-4', onClick: e => e.stopPropagation() },
+      React.createElement('div', { className: 'flex items-center justify-between p-5 border-b border-gray-100' },
+        React.createElement('h2', { className: 'text-lg font-bold text-gray-900' }, '登录 AI学堂'),
+        React.createElement('button', { onClick: onClose, className: 'text-gray-400 hover:text-gray-600 text-xl' }, '✕')
+      ),
+      React.createElement('form', { onSubmit: handleSubmit, className: 'p-5 space-y-4' },
+        error && React.createElement('div', { className: 'bg-red-50 text-red-600 text-sm px-3 py-2 rounded-lg' }, error),
+        React.createElement('div', null,
+          React.createElement('label', { className: 'block text-sm font-medium text-gray-700 mb-1' }, '用户名'),
+          React.createElement('input', { type: 'text', className: 'w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-blue-500 focus:border-brand-blue-500 outline-none', value: username, onChange: e => setUsername(e.target.value), autoFocus: true })
+        ),
+        React.createElement('div', null,
+          React.createElement('label', { className: 'block text-sm font-medium text-gray-700 mb-1' }, '密码'),
+          React.createElement('input', { type: 'password', className: 'w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-blue-500 focus:border-brand-blue-500 outline-none', value: password, onChange: e => setPassword(e.target.value) })
+        ),
+        React.createElement('button', { type: 'submit', disabled: loading, className: 'w-full py-2.5 bg-brand-blue-600 text-white font-medium rounded-lg hover:bg-brand-blue-700 transition-colors disabled:opacity-50' },
+          loading ? '登录中...' : '登录'
+        ),
+        React.createElement('p', { className: 'text-center text-sm text-gray-500' },
+          '还没有账号？', React.createElement('button', { type: 'button', onClick: onSwitchToRegister, className: 'text-brand-blue-600 hover:underline font-medium' }, '立即注册')
+        )
+      )
+    )
+  );
+}
+
+function RegisterModal({ onClose, onSwitchToLogin }) {
+  const { register, loading, error, setError } = useAuth();
+  const [username, setUsername] = useState('');
+  const [password, setPassword] = useState('');
+  const [email, setEmail] = useState('');
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    if (!username || !password) { setError('请填写用户名和密码'); return; }
+    if (password.length < 6) { setError('密码至少6个字符'); return; }
+    const ok = await register(username, password, email);
+    if (ok) onClose();
+  };
+
+  return React.createElement('div', { className: 'fixed inset-0 z-[100] flex items-center justify-center bg-black/40 modal-overlay', onClick: (e) => { if (e.target === e.currentTarget) onClose(); } },
+    React.createElement('div', { className: 'bg-white rounded-2xl shadow-2xl w-full max-w-sm mx-4', onClick: e => e.stopPropagation() },
+      React.createElement('div', { className: 'flex items-center justify-between p-5 border-b border-gray-100' },
+        React.createElement('h2', { className: 'text-lg font-bold text-gray-900' }, '注册 AI学堂'),
+        React.createElement('button', { onClick: onClose, className: 'text-gray-400 hover:text-gray-600 text-xl' }, '✕')
+      ),
+      React.createElement('form', { onSubmit: handleSubmit, className: 'p-5 space-y-4' },
+        error && React.createElement('div', { className: 'bg-red-50 text-red-600 text-sm px-3 py-2 rounded-lg' }, error),
+        React.createElement('div', null,
+          React.createElement('label', { className: 'block text-sm font-medium text-gray-700 mb-1' }, '用户名 *'),
+          React.createElement('input', { type: 'text', className: 'w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-blue-500 focus:border-brand-blue-500 outline-none', value: username, onChange: e => setUsername(e.target.value), autoFocus: true, placeholder: '至少2个字符' })
+        ),
+        React.createElement('div', null,
+          React.createElement('label', { className: 'block text-sm font-medium text-gray-700 mb-1' }, '邮箱（选填）'),
+          React.createElement('input', { type: 'email', className: 'w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-blue-500 focus:border-brand-blue-500 outline-none', value: email, onChange: e => setEmail(e.target.value), placeholder: '用于找回密码' })
+        ),
+        React.createElement('div', null,
+          React.createElement('label', { className: 'block text-sm font-medium text-gray-700 mb-1' }, '密码 *'),
+          React.createElement('input', { type: 'password', className: 'w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-blue-500 focus:border-brand-blue-500 outline-none', value: password, onChange: e => setPassword(e.target.value), placeholder: '至少6个字符' })
+        ),
+        React.createElement('button', { type: 'submit', disabled: loading, className: 'w-full py-2.5 bg-brand-blue-600 text-white font-medium rounded-lg hover:bg-brand-blue-700 transition-colors disabled:opacity-50' },
+          loading ? '注册中...' : '注册'
+        ),
+        React.createElement('p', { className: 'text-center text-sm text-gray-500' },
+          '已有账号？', React.createElement('button', { type: 'button', onClick: onSwitchToLogin, className: 'text-brand-blue-600 hover:underline font-medium' }, '立即登录')
+        )
+      )
+    )
+  );
+}
+
+// ═══════════════════════════════════════════════════════════
+// Footer
+// ═══════════════════════════════════════════════════════════
+function Footer() {
+  const { user, isAdmin } = useAuth();
+  return React.createElement('footer', { className: 'bg-gray-50 border-t border-gray-200 mt-auto' },
+    React.createElement('div', { className: 'max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8' },
+      React.createElement('div', { className: 'flex flex-col md:flex-row justify-between items-center gap-4' },
+        React.createElement('div', { className: 'flex items-center gap-2 text-lg font-bold text-brand-blue-600' },
+          React.createElement('span', { className: 'w-7 h-7 bg-brand-blue-600 text-white rounded flex items-center justify-center text-xs' }, 'AI'),
+          'AI学堂'
+        ),
+        React.createElement('p', { className: 'text-sm text-gray-500' }, '© 2026 AI学堂 - 系统学习AI工具，点亮智能未来'),
+        isAdmin ? React.createElement('a', { href: '#/admin', className: 'text-xs text-gray-400 hover:text-gray-600 transition-colors' }, '⚙️ 后台管理') : null
+      )
+    )
+  );
+}
+
+// ═══════════════════════════════════════════════════════════
+// ToolCard & SearchBar
+// ═══════════════════════════════════════════════════════════
+function ToolCard({ tool }) {
+  const catColors = CAT_COLORS[tool.category] || { bg: 'bg-gray-100', text: 'text-gray-600' };
+  const diff = DIFF_CFG[tool.difficulty] || {};
+  const categoryLabel = tool.category_label || tool.category;
+  return React.createElement('a', {
+    href: `#/tool/${tool.id}`,
+    className: 'block bg-white rounded-xl border border-gray-200 hover:border-brand-blue-300 hover:shadow-lg transition-all duration-300 overflow-hidden group animate-fade-in'
+  },
+    React.createElement('div', { className: 'p-5' },
+      React.createElement('div', { className: 'flex items-start gap-3 mb-3' },
+        React.createElement('span', { className: 'text-3xl flex-shrink-0' }, tool.icon || '🔧'),
+        React.createElement('div', { className: 'flex-1 min-w-0' },
+          React.createElement('h3', { className: 'font-bold text-gray-900 text-lg group-hover:text-brand-blue-600 transition-colors' }, tool.name),
+          React.createElement('p', { className: 'text-xs text-gray-500' }, tool.vendor)
+        )
+      ),
+      React.createElement('p', { className: 'text-sm text-gray-600 mb-3 line-clamp-2' }, tool.short_desc || tool.shortDescription || ''),
+      React.createElement('div', { className: 'flex flex-wrap gap-1.5 mb-3' },
+        React.createElement(Badge, { bg: catColors.bg, text: catColors.text }, categoryLabel),
+        React.createElement(Badge, { bg: diff.bg, text: diff.text }, diff.label),
+        tool.price_type === 'paid' && React.createElement(Badge, { bg: 'bg-red-50', text: 'text-red-600' }, '付费')
+      ),
+      React.createElement('div', { className: 'flex flex-wrap gap-1' },
+        (tool.tags||[]).slice(0,3).map(t => React.createElement('span', { key:t, className:'text-xs text-gray-400 bg-gray-50 px-2 py-0.5 rounded' }, t))
+      )
+    )
+  );
+}
+
+function SearchBar({ value, onChange }) {
+  return React.createElement('div', { className: 'relative' },
+    React.createElement('svg', { className: 'absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400', fill:'none', stroke:'currentColor', viewBox:'0 0 24 24' },
+      React.createElement('path', { strokeLinecap:'round', strokeLinejoin:'round', strokeWidth:2, d:'M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z' })
+    ),
+    React.createElement('input', {
+      type: 'text', value: value, onChange: e => onChange(e.target.value),
+      placeholder: '搜索AI工具...',
+      className: 'w-full pl-10 pr-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-blue-500 focus:border-transparent text-gray-900 placeholder-gray-400'
+    })
+  );
+}
+
+// ═══════════════════════════════════════════════════════════
+// Pages
+// ═══════════════════════════════════════════════════════════
+function HomePage() {
+  const { tools, loading } = useTools();
+  const { paths, loading: pathsLoading } = usePaths();
+  const popularTools = useMemo(() => {
+    return [...tools].filter(t => t.featured).slice(0, 8);
+  }, [tools]);
+
+  if (loading || pathsLoading) return React.createElement(Spinner);
+
+  return React.createElement('div', null,
+    // Hero
+    React.createElement('section', { className: 'bg-gradient-to-br from-brand-blue-50 via-white to-blue-50 py-16 md:py-24' },
+      React.createElement('div', { className: 'max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center' },
+        React.createElement('h1', { className: 'text-4xl md:text-5xl lg:text-6xl font-extrabold text-gray-900 mb-6' },
+          '系统学习AI工具，', React.createElement('span', { className: 'text-brand-blue-600' }, '点亮智能未来')
+        ),
+        React.createElement('p', { className: 'text-lg md:text-xl text-gray-600 max-w-3xl mx-auto mb-8' },
+          `收录${tools.length}款主流AI工具，提供从入门到进阶的结构化学习路径，助你成为AI应用达人`
+        ),
+        React.createElement('div', { className: 'flex flex-col sm:flex-row gap-4 justify-center' },
+          React.createElement('a', { href:'#/tools', className: 'inline-flex items-center justify-center px-8 py-3 bg-brand-blue-600 text-white font-semibold rounded-xl hover:bg-brand-blue-700 transition-colors shadow-lg shadow-brand-blue-200' },
+            '浏览工具库', React.createElement('span', { className: 'ml-2' }, '→')
+          ),
+          React.createElement('a', { href:'#/paths', className: 'inline-flex items-center justify-center px-8 py-3 bg-white text-brand-blue-600 font-semibold rounded-xl border-2 border-brand-blue-200 hover:border-brand-blue-400 transition-colors' },
+            '查看学习路径'
+          )
+        )
+      )
+    ),
+    // Paths
+    React.createElement('section', { className: 'max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16' },
+      React.createElement('h2', { className: 'text-2xl md:text-3xl font-bold text-gray-900 mb-8 text-center' }, '推荐学习路径'),
+      React.createElement('div', { className: 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6' },
+        paths.map((path, i) => {
+          const colors = ['#3B82F6','#8B5CF6','#10B981','#F59E0B'];
+          const color = colors[i % 4];
+          return React.createElement('a', {
+            key: path.id,
+            href: `#/path/${path.id}`,
+            className: 'block bg-white rounded-xl border border-gray-200 p-6 hover:shadow-lg hover:border-brand-blue-200 transition-all duration-300 group',
+            style: { animation: `fadeIn 0.5s ease-out ${i*0.1}s both` }
+          },
+            React.createElement('span', { className: 'text-4xl mb-4 block' }, path.icon || '📚'),
+            React.createElement('h3', { className: 'font-bold text-lg text-gray-900 mb-2 group-hover:text-brand-blue-600 transition-colors' }, path.name),
+            React.createElement('p', { className: 'text-sm text-gray-600 mb-3 line-clamp-2' }, path.short_desc),
+            React.createElement('div', { className: 'flex items-center gap-2 text-xs text-gray-500' },
+              React.createElement('span', { className: 'px-2 py-0.5 rounded-full', style:{backgroundColor:color+'15', color:color} }, `${(path.stages||[]).length}个阶段`),
+              React.createElement('span', null, '·'),
+              React.createElement('span', null, path.target_audience || 'AI学习者')
+            )
+          );
+        })
+      )
+    ),
+    // Featured tools
+    React.createElement('section', { className: 'bg-gray-50 py-16' },
+      React.createElement('div', { className: 'max-w-7xl mx-auto px-4 sm:px-6 lg:px-8' },
+        React.createElement('div', { className: 'flex items-center justify-between mb-8' },
+          React.createElement('h2', { className: 'text-2xl md:text-3xl font-bold text-gray-900' }, '热门AI工具'),
+          React.createElement('a', { href:'#/tools', className: 'text-brand-blue-600 hover:text-brand-blue-700 font-medium' }, '查看全部 →')
+        ),
+        popularTools.length > 0
+          ? React.createElement('div', { className: 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5' },
+              popularTools.map(t => React.createElement(ToolCard, { key:t.id, tool:t }))
+            )
+          : React.createElement('div', { className: 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5' },
+              tools.slice(0, 8).map(t => React.createElement(ToolCard, { key:t.id, tool:t }))
+            )
+      )
+    )
+  );
+}
+
+function ToolsPage() {
+  const { tools, categories, loading } = useTools();
+  const [search, setSearch] = useState('');
+  const [catFilter, setCatFilter] = useState('all');
+  const [diffFilter, setDiffFilter] = useState('all');
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  const debouncedSearch = useMemo(() => search.trim().toLowerCase(), [search]);
+
+  const filtered = useMemo(() => {
+    return tools.filter(t => {
+      if (catFilter !== 'all' && t.category !== catFilter) return false;
+      if (diffFilter !== 'all' && t.difficulty !== diffFilter) return false;
+      if (debouncedSearch) {
+        const q = debouncedSearch;
+        return (t.name||'').toLowerCase().includes(q) ||
+               (t.vendor||'').toLowerCase().includes(q) ||
+               (t.short_desc||'').toLowerCase().includes(q) ||
+               (t.tags||[]).some(tg => tg.toLowerCase().includes(q));
+      }
+      return true;
+    });
+  }, [debouncedSearch, catFilter, diffFilter, tools]);
+
+  if (loading) return React.createElement(Spinner);
+
+  const catBtns = [['all','全部'], ...categories.map(c => [c.id, (c.icon||'')+' '+c.label])];
+  const diffBtns = [['all','全部'], ...Object.entries(DIFF_CFG).map(([k,v]) => [k, v.label])];
+
+  return React.createElement('div', { className: 'max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8' },
+    React.createElement('div', { className: 'mb-8' },
+      React.createElement('h1', { className: 'text-3xl font-bold text-gray-900 mb-2' }, 'AI工具库'),
+      React.createElement('p', { className: 'text-gray-600' }, `收录${tools.length}款主流AI工具，按类别和难度自由筛选`)
+    ),
+    React.createElement('div', { className: 'mb-6' }, React.createElement(SearchBar, { value:search, onChange:setSearch })),
+    React.createElement('button', {
+      className: 'md:hidden w-full mb-4 px-4 py-2 border border-gray-300 rounded-lg text-gray-700 flex items-center justify-between',
+      onClick: () => setMenuOpen(!menuOpen)
+    }, '筛选条件', React.createElement('svg', { className:'w-4 h-4 transition-transform', style:{transform:menuOpen?'rotate(180deg)':'rotate(0)'}, fill:'none',stroke:'currentColor',viewBox:'0 0 24 24' }, React.createElement('path',{strokeLinecap:'round',strokeLinejoin:'round',strokeWidth:2,d:'M19 9l-7 7-7-7'}))),
+    React.createElement('div', { className: `mb-8 space-y-4 ${menuOpen ? 'block' : 'hidden md:block'}` },
+      React.createElement('div', null,
+        React.createElement('p', { className: 'text-sm font-medium text-gray-700 mb-2' }, '按类别'),
+        React.createElement('div', { className: 'flex flex-wrap gap-2' },
+          catBtns.map(([k,label]) => React.createElement('button', {
+            key:k, onClick:() => setCatFilter(k),
+            className: `px-4 py-2 rounded-lg text-sm font-medium transition-colors ${catFilter===k ? 'bg-brand-blue-600 text-white shadow-md' : 'bg-white text-gray-700 border border-gray-300 hover:border-brand-blue-300'}`,
+          }, label))
+        )
+      ),
+      React.createElement('div', null,
+        React.createElement('p', { className: 'text-sm font-medium text-gray-700 mb-2' }, '按难度'),
+        React.createElement('div', { className: 'flex flex-wrap gap-2' },
+          diffBtns.map(([k,label]) => React.createElement('button', {
+            key:k, onClick:() => setDiffFilter(k),
+            className: `px-4 py-2 rounded-lg text-sm font-medium transition-colors ${diffFilter===k ? 'bg-brand-blue-600 text-white shadow-md' : 'bg-white text-gray-700 border border-gray-300 hover:border-brand-blue-300'}`,
+          }, label))
+        )
+      )
+    ),
+    React.createElement('p', { className: 'text-sm text-gray-500 mb-4' }, `共 ${filtered.length} 款工具`),
+    filtered.length === 0
+      ? React.createElement('div', { className: 'text-center py-20' },
+          React.createElement('span', { className: 'text-6xl block mb-4' }, '🔍'),
+          React.createElement('p', { className: 'text-lg text-gray-500' }, '没有找到匹配的工具，试试其他关键词吧')
+        )
+      : React.createElement('div', { className: 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5' },
+          filtered.map(t => React.createElement(ToolCard, { key:t.id, tool:t }))
+        )
+  );
+}
+
+function ToolDetailPage({ params }) {
+  const [tool, setTool] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const { tools } = useTools();
+
+  useEffect(() => {
+    if (!params.toolId) return;
+    setLoading(true);
+    Api.get('/tools/' + params.toolId)
+      .then(data => setTool(data))
+      .catch(() => setTool(null))
+      .finally(() => setLoading(false));
+  }, [params.toolId]);
+
+  if (loading) return React.createElement(Spinner);
+
+  if (!tool) return React.createElement('div', { className: 'max-w-4xl mx-auto px-4 py-20 text-center' },
+    React.createElement('span', { className: 'text-6xl block mb-4' }, '🔍'),
+    React.createElement('p', { className: 'text-xl text-gray-500' }, '工具未找到')
+  );
+
+  const catColors = CAT_COLORS[tool.category] || { bg:'bg-gray-100', text:'text-gray-600' };
+  const diff = DIFF_CFG[tool.difficulty] || {};
+  const related = tools.filter(t => t.id !== tool.id && t.category === tool.category).slice(0, 4);
+
+  return React.createElement('div', { className: 'max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 animate-fade-in' },
+    React.createElement('a', { href:'#/tools', className: 'inline-flex items-center text-gray-500 hover:text-brand-blue-600 mb-6 transition-colors' },
+      React.createElement('svg', { className:'w-4 h-4 mr-1', fill:'none',stroke:'currentColor',viewBox:'0 0 24 24' }, React.createElement('path',{strokeLinecap:'round',strokeLinejoin:'round',strokeWidth:2,d:'M15 19l-7-7 7-7'})),
+      '返回工具库'
+    ),
+    React.createElement('div', { className: 'bg-white rounded-2xl border border-gray-200 p-6 md:p-8 mb-8' },
+      React.createElement('div', { className: 'flex items-start gap-4 mb-6' },
+        React.createElement('span', { className: 'text-5xl' }, tool.icon || '🔧'),
+        React.createElement('div', null,
+          React.createElement('h1', { className: 'text-2xl md:text-3xl font-bold text-gray-900' }, tool.name),
+          React.createElement('p', { className: 'text-gray-500 mt-1' }, `${tool.vendor || ''} · ${tool.category_label || tool.category}`),
+          React.createElement('div', { className: 'flex flex-wrap gap-2 mt-3' },
+            React.createElement(Badge, { bg: catColors.bg, text: catColors.text }, tool.category_label || tool.category),
+            React.createElement(Badge, { bg: diff.bg, text: diff.text }, diff.label),
+            React.createElement(Badge, { bg: tool.price_type==='free'?'bg-green-50':'bg-red-50', text: tool.price_type==='free'?'text-green-600':'text-red-600' }, tool.price_type==='free'?'免费':(tool.price_type==='freemium'?'部分免费':'付费'))
+          )
+        )
+      ),
+      React.createElement('div', { className: 'mb-6' },
+        React.createElement('h2', { className: 'text-lg font-semibold text-gray-900 mb-2' }, '工具介绍'),
+        React.createElement('p', { className: 'text-gray-600 leading-relaxed' }, tool.full_desc || tool.short_desc)
+      ),
+      (tool.features||[]).length > 0 && React.createElement('div', { className: 'mb-6' },
+        React.createElement('h2', { className: 'text-lg font-semibold text-gray-900 mb-3' }, '核心功能'),
+        React.createElement('div', { className: 'grid grid-cols-1 sm:grid-cols-2 gap-2' },
+          tool.features.map((f,i) => React.createElement('div', { key:i, className: 'flex items-center gap-2 text-gray-700 bg-gray-50 rounded-lg px-3 py-2' },
+            React.createElement('svg', { className:'w-4 h-4 text-green-500 flex-shrink-0', fill:'none',stroke:'currentColor',viewBox:'0 0 24 24' }, React.createElement('path',{strokeLinecap:'round',strokeLinejoin:'round',strokeWidth:2,d:'M5 13l4 4L19 7'})),
+            React.createElement('span', { className: 'text-sm' }, f)
+          ))
+        )
+      ),
+      // Resources
+      (tool.resources||[]).length > 0 && React.createElement('div', { className: 'mb-6' },
+        React.createElement('h2', { className: 'text-lg font-semibold text-gray-900 mb-3' }, '📺 学习资源'),
+        React.createElement('div', { className: 'space-y-3' },
+          tool.resources.map(r => React.createElement('a', {
+            key: r.id,
+            href: r.url, target: '_blank', rel: 'noopener noreferrer',
+            className: 'flex items-center gap-3 p-3 bg-gray-50 rounded-xl hover:bg-blue-50 transition-colors group'
+          },
+            React.createElement('span', { className: 'w-10 h-10 bg-pink-100 text-pink-600 rounded-lg flex items-center justify-center text-lg flex-shrink-0' }, r.type==='video'?'▶':'📄'),
+            React.createElement('div', { className: 'flex-1 min-w-0' },
+              React.createElement('p', { className: 'text-sm font-medium text-gray-900 group-hover:text-brand-blue-600 transition-colors line-clamp-2' }, r.title),
+              React.createElement('p', { className: 'text-xs text-gray-500 mt-0.5' }, `${r.platform || r.source || ''} · ${r.type}`)
+            )
+          ))
+        )
+      ),
+      tool.docs_url && React.createElement('div', { className: 'mb-6' },
+        React.createElement('h2', { className: 'text-lg font-semibold text-gray-900 mb-3' }, '📄 官方文档'),
+        React.createElement('a', { href:tool.docs_url, target:'_blank', rel:'noopener noreferrer', className: 'flex items-center gap-3 p-3 bg-gray-50 rounded-xl hover:bg-blue-50 transition-colors' },
+          React.createElement('span', { className: 'w-10 h-10 bg-blue-100 text-blue-600 rounded-lg flex items-center justify-center' }, '📘'),
+          React.createElement('div', null,
+            React.createElement('p', { className: 'text-sm font-medium text-gray-900' }, '官方文档'),
+            React.createElement('p', { className: 'text-xs text-gray-500 truncate max-w-md' }, tool.docs_url)
+          )
+        )
+      ),
+      tool.website_url && React.createElement('div', null,
+        React.createElement('a', {
+          href: tool.website_url, target: '_blank', rel: 'noopener noreferrer',
+          className: 'inline-flex items-center justify-center px-6 py-3 bg-brand-blue-600 text-white font-semibold rounded-xl hover:bg-brand-blue-700 transition-colors shadow-md'
+        }, '访问官网 →')
+      )
+    ),
+    related.length > 0 && React.createElement('div', null,
+      React.createElement('h2', { className: 'text-xl font-bold text-gray-900 mb-4' }, '相关推荐'),
+      React.createElement('div', { className: 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4' },
+        related.map(t => React.createElement(ToolCard, { key:t.id, tool:t }))
+      )
+    )
+  );
+}
+
+function LearningPathsPage({ params }) {
+  const { paths, loading, refresh } = usePaths();
+  const [activePathId, setActivePathId] = useState('');
+  const [pathDetail, setPathDetail] = useState(null);
+  const [detailLoading, setDetailLoading] = useState(false);
+  const { tools } = useTools();
+
+  useEffect(() => {
+    if (params.pathId) setActivePathId(params.pathId);
+    else if (paths.length > 0 && !activePathId) setActivePathId(paths[0].id);
+  }, [params.pathId, paths]);
+
+  useEffect(() => {
+    if (!activePathId) return;
+    setDetailLoading(true);
+    Api.get('/paths/' + activePathId)
+      .then(data => setPathDetail(data))
+      .catch(() => setPathDetail(null))
+      .finally(() => setDetailLoading(false));
+  }, [activePathId]);
+
+  if (loading) return React.createElement(Spinner);
+
+  return React.createElement('div', { className: 'max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 animate-fade-in' },
+    React.createElement('h1', { className: 'text-3xl font-bold text-gray-900 mb-2' }, '学习路径'),
+    React.createElement('p', { className: 'text-gray-600 mb-8' }, '选择一条路径，跟随引导从入门到精通'),
+    // Tabs
+    React.createElement('div', { className: 'flex flex-wrap gap-3 mb-10' },
+      paths.map((p, i) => {
+        const colors = ['#3B82F6','#8B5CF6','#10B981','#F59E0B'];
+        const color = colors[i % 4];
+        return React.createElement('button', {
+          key: p.id,
+          onClick: () => { setActivePathId(p.id); window.location.hash = '#/path/' + p.id; },
+          className: `flex items-center gap-2 px-5 py-3 rounded-xl font-medium transition-all ${activePathId===p.id ? 'text-white shadow-lg' : 'bg-white text-gray-700 border-2 border-gray-200 hover:border-brand-blue-200'}`,
+          style: activePathId===p.id ? { backgroundColor: color } : {}
+        }, (p.icon||'📚'), p.name);
+      })
+    ),
+    // Path detail
+    detailLoading ? React.createElement(Spinner) :
+    pathDetail ? React.createElement(PathDetailDisplay, { path: pathDetail, color: ['#3B82F6','#8B5CF6','#10B981','#F59E0B'][paths.findIndex(p=>p.id===activePathId)%4] || '#3B82F6' })
+    : React.createElement('div', { className: 'text-center py-10 text-gray-500' }, '暂无可显示的学习路径')
+  );
+}
+
+function PathDetailDisplay({ path, color }) {
+  const { tools } = useTools();
+  return React.createElement('div', null,
+    React.createElement('div', { className: 'bg-white rounded-2xl border-2 p-6 md:p-8 mb-10', style: { borderColor: color + '40' } },
+      React.createElement('div', { className: 'flex items-start gap-4 mb-4' },
+        React.createElement('span', { className: 'text-5xl' }, path.icon || '📚'),
+        React.createElement('div', null,
+          React.createElement('h2', { className: 'text-2xl font-bold text-gray-900 mb-1' }, path.name),
+          React.createElement('p', { className: 'text-gray-600 mb-3' }, path.short_desc),
+          path.target_audience && React.createElement('div', { className: 'flex flex-wrap gap-3 text-sm text-gray-500' },
+            React.createElement('span', { className: 'px-3 py-1 rounded-full', style:{backgroundColor:color+'15', color:color} }, '📚 ' + (path.stages||[]).length + '个阶段'),
+            React.createElement('span', { className: 'px-3 py-1 bg-gray-100 rounded-full' }, '👥 ' + path.target_audience)
+          )
+        )
+      )
+    ),
+    React.createElement('div', { className: 'relative' },
+      React.createElement('div', { className: 'absolute left-0 md:left-1/2 top-0 bottom-0 w-0.5 bg-gray-200 md:-translate-x-px' }),
+      React.createElement('div', { className: 'space-y-12' },
+        (path.stages||[]).map((stage, i) => {
+          const isLeft = i % 2 === 0;
+          const diff = DIFF_CFG[stage.stage] || {};
+          const stageTools = (stage.tools||[]).concat(
+            (stage.tool_slugs||[]).map(slug => tools.find(t => t.id === slug)).filter(Boolean)
+          );
+          return React.createElement('div', {
+            key: i,
+            className: `relative flex flex-col ${isLeft ? 'md:flex-row' : 'md:flex-row-reverse'} items-start`,
+            style: { animation: `fadeIn 0.6s ease-out ${i*0.15}s both` }
+          },
+            React.createElement('div', { className: `flex-1 ${isLeft ? 'md:pr-12 md:text-right' : 'md:pl-12'}` },
+              React.createElement('div', { className: 'bg-white rounded-xl border border-gray-200 p-5 shadow-sm' },
+                React.createElement('div', { className: `flex items-center gap-2 mb-3 ${isLeft ? 'md:justify-end' : ''}` },
+                  React.createElement(Badge, { bg: diff.bg, text: diff.text }, diff.label),
+                  React.createElement('span', { className: 'text-sm font-bold text-gray-900' }, stage.title)
+                ),
+                stage.subtitle && React.createElement('p', { className: 'text-sm text-brand-blue-600 font-medium mb-2' }, stage.subtitle),
+                stage.description && React.createElement('p', { className: 'text-sm text-gray-600 mb-3' }, stage.description),
+                (stage.goals||[]).length > 0 && React.createElement('div', { className: 'mb-3' },
+                  React.createElement('p', { className: 'text-xs font-semibold text-gray-500 mb-1.5' }, '学习目标：'),
+                  React.createElement('ul', { className: 'space-y-1' },
+                    stage.goals.map((g, gi) => React.createElement('li', { key:gi, className: `text-xs text-gray-600 flex items-start gap-1.5 ${isLeft ? 'md:flex-row-reverse' : ''}` },
+                      React.createElement('span', { className: 'text-green-500 flex-shrink-0 mt-0.5' }, '✓'), g
+                    ))
+                  )
+                ),
+                stageTools.length > 0 && React.createElement('div', null,
+                  React.createElement('p', { className: 'text-xs font-semibold text-gray-500 mb-1.5' }, '推荐工具：'),
+                  React.createElement('div', { className: `flex flex-wrap gap-1.5 ${isLeft ? 'md:justify-end' : ''}` },
+                    stageTools.filter(Boolean).slice(0, 8).map(t => React.createElement('a', {
+                      key: t.id, href: '#/tool/' + t.id,
+                      className: 'inline-flex items-center gap-1 text-xs bg-gray-100 hover:bg-brand-blue-50 text-gray-700 hover:text-brand-blue-600 px-2 py-1 rounded-lg transition-colors'
+                    }, t.icon || '🔧', t.name))
+                  )
+                )
+              )
+            ),
+            React.createElement('div', { className: 'hidden md:flex absolute left-1/2 top-6 -translate-x-1/2 w-4 h-4 rounded-full border-4 border-white shadow', style:{backgroundColor:color} }),
+            React.createElement('div', { className: 'md:hidden absolute left-0 top-6 -translate-x-1/2 w-3 h-3 rounded-full border-2 border-white shadow', style:{backgroundColor:color} }),
+            React.createElement('div', { className: `hidden md:block flex-1 ${isLeft ? 'md:pl-12' : 'md:pr-12'}` },
+              React.createElement('span', { className: 'text-xs text-gray-400' }, stage.stage === 'beginner' ? '第1阶段' : stage.stage === 'intermediate' ? '第2阶段' : '第3阶段')
+            ),
+            React.createElement('div', { className: 'md:hidden flex-1 pl-8' },
+              React.createElement('span', { className: 'text-xs text-gray-400' }, stage.stage === 'beginner' ? '第1阶段' : stage.stage === 'intermediate' ? '第2阶段' : '第3阶段')
+            )
+          );
+        })
+      )
+    )
+  );
+}
+
+function NotFoundPage() {
+  return React.createElement('div', { className: 'flex-1 flex items-center justify-center px-4 py-20' },
+    React.createElement('div', { className: 'text-center' },
+      React.createElement('span', { className: 'text-8xl block mb-6' }, '404'),
+      React.createElement('h1', { className: 'text-3xl font-bold text-gray-900 mb-3' }, '页面未找到'),
+      React.createElement('p', { className: 'text-gray-500 mb-8' }, '你访问的页面不存在或已被移除'),
+      React.createElement('a', { href:'#/', className: 'inline-flex items-center px-6 py-3 bg-brand-blue-600 text-white font-semibold rounded-xl hover:bg-brand-blue-700 transition-colors' }, '返回首页')
+    )
+  );
+}
+
+// ═══════════════════════════════════════════════════════════
+// Admin Page (with API CRUD, auth protected)
+// ═══════════════════════════════════════════════════════════
+function AdminPage() {
+  const { isAdmin } = useAuth();
+  const { tools, categories, refresh: refreshTools } = useTools();
+  const { paths, refresh: refreshPaths } = usePaths();
+  const [tab, setTab] = useState('tools');
+  const [editTool, setEditTool] = useState(null);
+  const [editPath, setEditPath] = useState(null);
+  const [msg, setMsg] = useState('');
+
+  if (!isAdmin) return React.createElement('div', { className: 'max-w-4xl mx-auto px-4 py-20 text-center' },
+    React.createElement('span', { className: 'text-6xl block mb-4' }, '🔒'),
+    React.createElement('h1', { className: 'text-2xl font-bold text-gray-900 mb-3' }, '需要管理员权限'),
+    React.createElement('p', { className: 'text-gray-500 mb-6' }, '请使用管理员账号登录后访问后台管理'),
+    React.createElement('a', { href:'#/', className: 'text-brand-blue-600 hover:underline' }, '返回首页')
+  );
+
+  const showMsg = (text) => { setMsg(text); setTimeout(() => setMsg(''), 3000); };
+
+  const handleSaveTool = async (tool) => {
+    try {
+      if (editTool && editTool._isNew) {
+        await Api.post('/tools', tool);
+        showMsg('工具已添加！');
+      } else {
+        await Api.put('/tools/' + tool.id, tool);
+        showMsg('工具已更新！');
+      }
+      setEditTool(null);
+      refreshTools();
+    } catch (e) { alert('保存失败: ' + e.message); }
+  };
+
+  const handleDeleteTool = async (id) => {
+    if (!confirm('确定删除这个工具吗？此操作不可撤销。')) return;
+    try { await Api.del('/tools/' + id); refreshTools(); showMsg('工具已删除'); }
+    catch (e) { alert('删除失败: ' + e.message); }
+  };
+
+  const handleSavePath = async (path) => {
+    try {
+      await Api.put('/paths/' + path.id, path);
+      setEditPath(null);
+      refreshPaths();
+      showMsg('学习路径已更新！');
+    } catch (e) { alert('保存失败: ' + e.message); }
+  };
+
+  const tabs = [
+    { key: 'tools', label: '🛠️ 工具管理', count: tools.length },
+    { key: 'paths', label: '🗺️ 学习路径', count: paths.length },
+  ];
+
+  return React.createElement('div', { className: 'max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8' },
+    React.createElement('div', { className: 'mb-8' },
+      React.createElement('h1', { className: 'text-3xl font-bold text-gray-900 mb-2' }, '🛠️ 后台管理'),
+      React.createElement('p', { className: 'text-gray-500' }, '管理 AI 工具、学习路径和网站数据'),
+      msg && React.createElement('div', { className: 'mt-3 inline-flex items-center gap-2 bg-green-50 text-green-700 px-4 py-2 rounded-lg text-sm font-medium' },
+        React.createElement('span', null, '✅'), msg
+      )
+    ),
+    React.createElement('div', { className: 'flex gap-2 mb-6 border-b border-gray-200 flex-wrap' },
+      tabs.map(t => React.createElement('button', {
+        key: t.key, onClick: () => setTab(t.key),
+        className: `px-5 py-3 text-sm font-medium rounded-t-lg transition-colors ${tab === t.key ? 'bg-white text-brand-blue-600 border border-b-white border-gray-200 -mb-px relative z-10' : 'text-gray-500 hover:text-gray-700'}`,
+      }, t.label + (t.count !== undefined ? ` (${t.count})` : '')))
+    ),
+    tab === 'tools' && React.createElement(ToolAdminTable, { tools, categories, onEdit: setEditTool, onDelete: handleDeleteTool, onAdd: () => setEditTool({ _isNew: true }) }),
+    tab === 'paths' && React.createElement(PathAdminList, { paths, onEdit: setEditPath }),
+    editTool && React.createElement(ToolEditForm, { tool: editTool, tools, categories, onSave: handleSaveTool, onCancel: () => setEditTool(null) }),
+    editPath && React.createElement(PathEditForm, { path: editPath, tools, onSave: handleSavePath, onCancel: () => setEditPath(null) })
+  );
+}
+
+function ToolAdminTable({ tools, categories, onEdit, onDelete, onAdd }) {
+  return React.createElement('div', { className: 'bg-white rounded-xl border border-gray-200 overflow-hidden' },
+    React.createElement('div', { className: 'p-4 border-b border-gray-100 flex justify-between items-center' },
+      React.createElement('span', { className: 'text-sm text-gray-500' }, `共 ${tools.length} 款工具`),
+      React.createElement('button', { onClick: onAdd, className: 'px-4 py-2 bg-brand-blue-600 text-white text-sm font-medium rounded-lg hover:bg-brand-blue-700 transition-colors' }, '+ 添加工具')
+    ),
+    React.createElement('div', { className: 'overflow-x-auto' },
+      React.createElement('table', { className: 'w-full text-left' },
+        React.createElement('thead', null,
+          React.createElement('tr', { className: 'bg-gray-50' },
+            ['工具', '类别', '难度', '价格', '操作'].map(h =>
+              React.createElement('th', { key:h, className: 'px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider' }, h)
+            )
+          )
+        ),
+        React.createElement('tbody', null,
+          tools.map(t => {
+            const diff = DIFF_CFG[t.difficulty] || {};
+            return React.createElement('tr', { key:t.id, className: 'border-t border-gray-100 hover:bg-gray-50' },
+              React.createElement('td', { className: 'px-4 py-3' },
+                React.createElement('div', { className: 'flex items-center gap-2' },
+                  React.createElement('span', { className: 'text-xl' }, t.icon || '🔧'),
+                  React.createElement('div', null,
+                    React.createElement('div', { className: 'font-medium text-gray-900 text-sm' }, t.name),
+                    React.createElement('div', { className: 'text-xs text-gray-400' }, t.vendor)
+                  )
+                )
+              ),
+              React.createElement('td', { className: 'px-4 py-3' },
+                React.createElement('span', { className: 'text-xs text-gray-600' }, t.category_label || t.category)
+              ),
+              React.createElement('td', { className: 'px-4 py-3' },
+                React.createElement(Badge, { bg: diff.bg, text: diff.text }, diff.label)
+              ),
+              React.createElement('td', { className: 'px-4 py-3' },
+                React.createElement('span', { className: `text-xs font-medium ${t.price_type==='free'?'text-green-600':t.price_type==='freemium'?'text-blue-600':'text-orange-600'}` }, t.price_type==='free'?'免费':t.price_type==='freemium'?'部分免费':'付费')
+              ),
+              React.createElement('td', { className: 'px-4 py-3' },
+                React.createElement('div', { className: 'flex gap-2' },
+                  React.createElement('button', { onClick:()=>onEdit(t), className: 'text-xs px-3 py-1 bg-blue-50 text-blue-600 rounded hover:bg-blue-100 transition-colors' }, '编辑'),
+                  React.createElement('button', { onClick:()=>onDelete(t.id), className: 'text-xs px-3 py-1 bg-red-50 text-red-600 rounded hover:bg-red-100 transition-colors' }, '删除')
+                )
+              )
+            );
+          })
+        )
+      )
+    )
+  );
+}
+
+function ToolEditForm({ tool, tools, categories, onSave, onCancel }) {
+  const [form, setForm] = useState(() => ({
+    id: tool.id || '', name: tool.name || '', vendor: tool.vendor || '', icon: tool.icon || '🔧',
+    category: tool.category || 'text-generation', difficulty: tool.difficulty || 'beginner',
+    price_type: tool.price_type || 'free', short_desc: tool.short_desc || '', full_desc: tool.full_desc || '',
+    website_url: tool.website_url || '', docs_url: tool.docs_url || '',
+    features: [...(tool.features||[])], tags: [...(tool.tags||[])], featured: tool.featured || false
+  }));
+  const update = (k, v) => setForm(p => ({...p, [k]: v}));
+  const addItem = (key) => { const v = prompt('输入内容：'); if (v) setForm(p => ({...p, [key]: [...p[key], v]})); };
+  const removeItem = (key, i) => setForm(p => ({...p, [key]: p[key].filter((_,j)=>j!==i)}));
+  const fc = 'w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-brand-blue-500 focus:border-brand-blue-500 outline-none';
+  const lc = 'block text-sm font-medium text-gray-700 mb-1';
+
+  return React.createElement('div', { className: 'fixed inset-0 z-50 flex items-start justify-center pt-10 pb-10 bg-black/40 overflow-y-auto', onClick:e=>{if(e.target===e.currentTarget)onCancel();} },
+    React.createElement('div', { className: 'bg-white rounded-2xl shadow-2xl w-full max-w-2xl mx-4', onClick:e=>e.stopPropagation() },
+      React.createElement('div', { className: 'flex items-center justify-between p-5 border-b border-gray-200' },
+        React.createElement('h2', { className: 'text-lg font-bold' }, tool._isNew ? '添加新工具' : `编辑：${tool.name}`),
+        React.createElement('button', { onClick:onCancel, className: 'text-gray-400 hover:text-gray-600 text-xl' }, '✕')
+      ),
+      React.createElement('div', { className: 'p-5 space-y-4 max-h-[65vh] overflow-y-auto' },
+        React.createElement('div', { className: 'grid grid-cols-2 gap-4' },
+          React.createElement('div', null, React.createElement('label', {className:lc}, '名称 *'), React.createElement('input', {className:fc, value:form.name, onChange:e=>update('name',e.target.value)})),
+          React.createElement('div', null, React.createElement('label', {className:lc}, 'ID *'), React.createElement('input', {className:fc, value:form.id, onChange:e=>update('id',e.target.value), disabled:!tool._isNew}))
+        ),
+        React.createElement('div', { className: 'grid grid-cols-2 gap-4' },
+          React.createElement('div', null, React.createElement('label', {className:lc}, '图标'), React.createElement('input', {className:fc, value:form.icon, onChange:e=>update('icon',e.target.value)})),
+          React.createElement('div', null, React.createElement('label', {className:lc}, '厂商'), React.createElement('input', {className:fc, value:form.vendor, onChange:e=>update('vendor',e.target.value)}))
+        ),
+        React.createElement('div', { className: 'grid grid-cols-3 gap-4' },
+          React.createElement('div', null, React.createElement('label', {className:lc}, '类别'),
+            React.createElement('select', {className:fc, value:form.category, onChange:e=>update('category',e.target.value)},
+              categories.map(c => React.createElement('option', {key:c.id, value:c.id}, c.label))
+            )
+          ),
+          React.createElement('div', null, React.createElement('label', {className:lc}, '难度'),
+            React.createElement('select', {className:fc, value:form.difficulty, onChange:e=>update('difficulty',e.target.value)},
+              React.createElement('option', {value:'beginner'}, '初级'), React.createElement('option', {value:'intermediate'}, '中级'), React.createElement('option', {value:'advanced'}, '高级')
+            )
+          ),
+          React.createElement('div', null, React.createElement('label', {className:lc}, '价格'),
+            React.createElement('select', {className:fc, value:form.price_type, onChange:e=>update('price_type',e.target.value)},
+              React.createElement('option', {value:'free'}, '免费'), React.createElement('option', {value:'freemium'}, '部分免费'), React.createElement('option', {value:'paid'}, '付费')
+            )
+          )
+        ),
+        React.createElement('div', null, React.createElement('label', {className:lc}, '简短描述'), React.createElement('textarea', {className:fc, rows:2, value:form.short_desc, onChange:e=>update('short_desc',e.target.value)})),
+        React.createElement('div', null, React.createElement('label', {className:lc}, '详细描述'), React.createElement('textarea', {className:fc, rows:3, value:form.full_desc, onChange:e=>update('full_desc',e.target.value)})),
+        React.createElement('div', { className: 'grid grid-cols-2 gap-4' },
+          React.createElement('div', null, React.createElement('label', {className:lc}, '官方文档'), React.createElement('input', {className:fc, value:form.docs_url, onChange:e=>update('docs_url',e.target.value)})),
+          React.createElement('div', null, React.createElement('label', {className:lc}, '官方网站'), React.createElement('input', {className:fc, value:form.website_url, onChange:e=>update('website_url',e.target.value)}))
+        ),
+        React.createElement('div', { className: 'flex items-center gap-2' },
+          React.createElement('input', {type:'checkbox', className:'w-4 h-4', checked:form.featured, onChange:e=>update('featured',e.target.checked), id:'feat'}),
+          React.createElement('label', {className:'text-sm text-gray-700', htmlFor:'feat'}, '推荐/热门工具')
+        ),
+        React.createElement('div', null,
+          React.createElement('div', { className: 'flex justify-between items-center mb-2' },
+            React.createElement('label', {className:lc+' mb-0'}, '核心功能'), React.createElement('button', {onClick:()=>addItem('features'), className:'text-xs px-2 py-1 bg-gray-100 text-gray-600 rounded hover:bg-gray-200'}, '+ 添加')
+          ),
+          React.createElement('div', {className:'flex flex-wrap gap-2'}, form.features.map((f,i)=>React.createElement('span',{key:i,className:'inline-flex items-center gap-1 px-2 py-1 bg-blue-50 text-blue-700 text-xs rounded-full'},f,React.createElement('button',{onClick:()=>removeItem('features',i),className:'text-blue-400 hover:text-red-500'},'×'))))
+        ),
+        React.createElement('div', null,
+          React.createElement('div', { className: 'flex justify-between items-center mb-2' },
+            React.createElement('label', {className:lc+' mb-0'}, '标签'), React.createElement('button', {onClick:()=>addItem('tags'), className:'text-xs px-2 py-1 bg-gray-100 text-gray-600 rounded hover:bg-gray-200'}, '+ 添加')
+          ),
+          React.createElement('div', {className:'flex flex-wrap gap-2'}, form.tags.map((t,i)=>React.createElement('span',{key:i,className:'inline-flex items-center gap-1 px-2 py-1 bg-gray-100 text-gray-600 text-xs rounded-full'},t,React.createElement('button',{onClick:()=>removeItem('tags',i),className:'text-gray-400 hover:text-red-500'},'×'))))
+        )
+      ),
+      React.createElement('div', { className: 'flex justify-end gap-3 p-5 border-t border-gray-200' },
+        React.createElement('button', {onClick:onCancel, className:'px-4 py-2 text-sm text-gray-600 hover:text-gray-800'}, '取消'),
+        React.createElement('button', {onClick:()=>{
+          if(!form.name||!form.id){alert('名称和ID不能为空');return;}
+          if(tool._isNew && tools.find(t=>t.id===form.id)){alert('ID已存在');return;}
+          onSave(form);
+        }, className:'px-6 py-2 bg-brand-blue-600 text-white text-sm font-medium rounded-lg hover:bg-brand-blue-700'}, '保存')
+      )
+    )
+  );
+}
+
+function PathAdminList({ paths, onEdit }) {
+  return React.createElement('div', { className: 'bg-white rounded-xl border border-gray-200 overflow-hidden' },
+    React.createElement('div', { className: 'p-4 border-b border-gray-100' },
+      React.createElement('span', { className: 'text-sm text-gray-500' }, `共 ${paths.length} 条学习路径`)
+    ),
+    React.createElement('div', { className: 'divide-y divide-gray-100' },
+      paths.map(p => React.createElement('div', { key:p.id, className:'p-4 hover:bg-gray-50 flex items-center justify-between' },
+        React.createElement('div', { className:'flex items-center gap-3' },
+          React.createElement('span', { className:'text-2xl' }, p.icon || '📚'),
+          React.createElement('div', null,
+            React.createElement('div', { className:'font-medium text-gray-900' }, p.name),
+            React.createElement('div', { className:'text-xs text-gray-400' }, `${(p.stages||[]).length} 个阶段`)
+          )
+        ),
+        React.createElement('button', { onClick:()=>onEdit(p), className:'text-xs px-3 py-1 bg-blue-50 text-blue-600 rounded hover:bg-blue-100 transition-colors' }, '编辑')
+      ))
+    )
+  );
+}
+
+function PathEditForm({ path, tools, onSave, onCancel }) {
+  const [f, setF] = useState(() => ({
+    name: path.name||'', id: path.id, icon: path.icon||'📚', short_desc: path.short_desc||'',
+    full_desc: path.full_desc||'', target_audience: path.target_audience||'',
+    stages: (path.stages||[]).map(s => ({
+      stage: s.stage||'beginner', title: s.title||'', subtitle: s.subtitle||'',
+      description: s.description||'', goals: [...(s.goals||[])],
+      tool_slugs: [...(s.tool_slugs||[])]
+    }))
+  }));
+  const update = (k,v) => setF(p=>({...p,[k]:v}));
+  const updateStage = (i,k,v) => { setF(prev=>{const s=[...prev.stages];s[i]={...s[i],[k]:v};return{...prev,stages:s};}); };
+  const addGoal = (si) => { const g=prompt('输入学习目标：'); if(g) updateStage(si,'goals',[...f.stages[si].goals,g]); };
+  const removeGoal = (si,gi) => { const gs=f.stages[si].goals.filter((_,i)=>i!==gi); updateStage(si,'goals',gs); };
+  const toggleTool = (si,tid) => {
+    const slugs = f.stages[si].tool_slugs.includes(tid) ? f.stages[si].tool_slugs.filter(id=>id!==tid) : [...f.stages[si].tool_slugs,tid];
+    updateStage(si,'tool_slugs',slugs);
+  };
+  const fc = 'w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-brand-blue-500 focus:border-brand-blue-500 outline-none';
+  const lc = 'block text-sm font-medium text-gray-700 mb-1';
+
+  return React.createElement('div', { className:'fixed inset-0 z-50 flex items-start justify-center pt-10 pb-10 bg-black/40 overflow-y-auto', onClick:e=>{if(e.target===e.currentTarget)onCancel();} },
+    React.createElement('div', { className:'bg-white rounded-2xl shadow-2xl w-full max-w-3xl mx-4', onClick:e=>e.stopPropagation() },
+      React.createElement('div', { className:'flex items-center justify-between p-5 border-b border-gray-200' },
+        React.createElement('h2',{className:'text-lg font-bold'},`编辑：${path.name}`),
+        React.createElement('button',{onClick:onCancel,className:'text-gray-400 hover:text-gray-600 text-xl'},'✕')
+      ),
+      React.createElement('div',{className:'p-5 space-y-4 max-h-[65vh] overflow-y-auto'},
+        React.createElement('div',{className:'grid grid-cols-2 gap-4'},
+          React.createElement('div',null,React.createElement('label',{className:lc},'名称'),React.createElement('input',{className:fc,value:f.name,onChange:e=>update('name',e.target.value)})),
+          React.createElement('div',null,React.createElement('label',{className:lc},'图标'),React.createElement('input',{className:fc,value:f.icon,onChange:e=>update('icon',e.target.value)}))
+        ),
+        React.createElement('div',null,React.createElement('label',{className:lc},'简短描述'),React.createElement('textarea',{className:fc,rows:2,value:f.short_desc,onChange:e=>update('short_desc',e.target.value)})),
+        React.createElement('div',null,React.createElement('label',{className:lc},'目标用户'),React.createElement('input',{className:fc,value:f.target_audience,onChange:e=>update('target_audience',e.target.value)})),
+        React.createElement('div',null,React.createElement('label',{className:lc+' mb-3'},'学习阶段'),
+          f.stages.map((s,si)=>React.createElement('div',{key:si,className:'border border-gray-200 rounded-lg p-4 mb-3'},
+            React.createElement('div',{className:'flex items-center gap-2 mb-3'},
+              React.createElement('select',{className:fc+' w-24',value:s.stage,onChange:e=>updateStage(si,'stage',e.target.value)},
+                React.createElement('option',{value:'beginner'},'初级'),React.createElement('option',{value:'intermediate'},'中级'),React.createElement('option',{value:'advanced'},'高级')
+              ),
+              React.createElement('input',{className:'flex-1 px-2 py-1 border rounded text-sm',value:s.title,onChange:e=>updateStage(si,'title',e.target.value),placeholder:'阶段标题'})
+            ),
+            React.createElement('input',{className:fc+' mb-2',value:s.subtitle,onChange:e=>updateStage(si,'subtitle',e.target.value),placeholder:'副标题'}),
+            React.createElement('textarea',{className:fc+' mb-2',rows:2,value:s.description,onChange:e=>updateStage(si,'description',e.target.value),placeholder:'描述'}),
+            React.createElement('div',{className:'mb-2'},
+              React.createElement('div',{className:'flex justify-between items-center mb-1'},
+                React.createElement('span',{className:'text-xs text-gray-500'},'学习目标'),React.createElement('button',{onClick:()=>addGoal(si),className:'text-xs text-brand-blue-600 hover:underline'},'+ 添加')
+              ),
+              s.goals.map((g,gi)=>React.createElement('div',{key:gi,className:'flex items-center gap-2 text-sm text-gray-700 py-0.5'},React.createElement('span',null,'• '+g),React.createElement('button',{onClick:()=>removeGoal(si,gi),className:'text-red-400 text-xs'},'×')))
+            ),
+            React.createElement('div',null,
+              React.createElement('span',{className:'text-xs text-gray-500 block mb-1'},'关联工具'),
+              React.createElement('div',{className:'flex flex-wrap gap-1'},
+                tools.map(t=>React.createElement('button',{key:t.id,onClick:()=>toggleTool(si,t.id),className:`text-xs px-2 py-1 rounded-full transition-colors ${s.tool_slugs.includes(t.id)?'bg-brand-blue-100 text-brand-blue-700 border border-brand-blue-300':'bg-gray-50 text-gray-400 border border-gray-200 hover:border-gray-300'}`},t.name))
+              )
+            )
+          ))
+        )
+      ),
+      React.createElement('div',{className:'flex justify-end gap-3 p-5 border-t border-gray-200'},
+        React.createElement('button',{onClick:onCancel,className:'px-4 py-2 text-sm text-gray-600 hover:text-gray-800'},'取消'),
+        React.createElement('button',{onClick:()=>onSave(f),className:'px-6 py-2 bg-brand-blue-600 text-white text-sm font-medium rounded-lg hover:bg-brand-blue-700'},'保存')
+      )
+    )
+  );
+}
+
+// ═══════════════════════════════════════════════════════════
+// App
+// ═══════════════════════════════════════════════════════════
+function App() {
+  const { page, params, nav } = useRouter();
+  const [showLogin, setShowLogin] = useState(false);
+  const [showRegister, setShowRegister] = useState(false);
+
+  const openLogin = () => { setShowRegister(false); setShowLogin(true); };
+  const openRegister = () => { setShowLogin(false); setShowRegister(true); };
+
+  let content;
+  switch (page) {
+    case 'home': content = React.createElement(HomePage); break;
+    case 'tools': content = React.createElement(ToolsPage); break;
+    case 'tool': content = React.createElement(ToolDetailPage, { params }); break;
+    case 'paths':
+    case 'path': content = React.createElement(LearningPathsPage, { params }); break;
+    case 'admin': content = React.createElement(AdminPage); break;
+    default: content = React.createElement(NotFoundPage);
+  }
+
+  return React.createElement('div', { className: 'flex flex-col min-h-screen bg-gray-50' },
+    React.createElement(Navbar, { nav, onShowLogin: openLogin, onShowRegister: openRegister }),
+    React.createElement('main', { className: 'flex-1' }, content),
+    React.createElement(Footer),
+    showLogin && React.createElement(LoginModal, { onClose: () => setShowLogin(false), onSwitchToRegister: openRegister }),
+    showRegister && React.createElement(RegisterModal, { onClose: () => setShowRegister(false), onSwitchToLogin: openLogin })
+  );
+}
+
+// ═══════════════════════════════════════════════════════════
+// Render
+// ═══════════════════════════════════════════════════════════
+const root = ReactDOM.createRoot(document.getElementById('root'));
+root.render(
+  React.createElement(AuthProvider, null,
+    React.createElement(App)
+  )
+);
+</script>
+</html>
