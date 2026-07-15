@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
-<meta name="description" content="AI学堂 - 系统学习AI工具的导航平台"/>
-<title>AI学堂 - 系统学习AI工具</title>
+<meta name="description" content="皮皮静的AI学堂 - 系统学习AI工具的导航平台"/>
+<title>皮皮静的AI学堂 - 系统学习AI工具</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <script>
 tailwind.config = {
@@ -230,7 +230,7 @@ function Navbar({ nav, onShowLogin, onShowRegister }) {
         // Logo
         React.createElement('a', { href:'#/', className: 'flex items-center gap-2 text-xl font-bold text-brand-blue-600' },
           React.createElement('span', { className: 'w-8 h-8 bg-brand-blue-600 text-white rounded-lg flex items-center justify-center text-sm' }, 'AI'),
-          'AI学堂'
+          '皮皮静的AI学堂'
         ),
         // Desktop nav
         React.createElement('div', { className: 'hidden md:flex items-center gap-8' },
@@ -307,7 +307,7 @@ function LoginModal({ onClose, onSwitchToRegister }) {
   return React.createElement('div', { className: 'fixed inset-0 z-[100] flex items-center justify-center bg-black/40 modal-overlay', onClick: (e) => { if (e.target === e.currentTarget) onClose(); } },
     React.createElement('div', { className: 'bg-white rounded-2xl shadow-2xl w-full max-w-sm mx-4', onClick: e => e.stopPropagation() },
       React.createElement('div', { className: 'flex items-center justify-between p-5 border-b border-gray-100' },
-        React.createElement('h2', { className: 'text-lg font-bold text-gray-900' }, '登录 AI学堂'),
+        React.createElement('h2', { className: 'text-lg font-bold text-gray-900' }, '登录 皮皮静的AI学堂'),
         React.createElement('button', { onClick: onClose, className: 'text-gray-400 hover:text-gray-600 text-xl' }, '✕')
       ),
       React.createElement('form', { onSubmit: handleSubmit, className: 'p-5 space-y-4' },
@@ -348,7 +348,7 @@ function RegisterModal({ onClose, onSwitchToLogin }) {
   return React.createElement('div', { className: 'fixed inset-0 z-[100] flex items-center justify-center bg-black/40 modal-overlay', onClick: (e) => { if (e.target === e.currentTarget) onClose(); } },
     React.createElement('div', { className: 'bg-white rounded-2xl shadow-2xl w-full max-w-sm mx-4', onClick: e => e.stopPropagation() },
       React.createElement('div', { className: 'flex items-center justify-between p-5 border-b border-gray-100' },
-        React.createElement('h2', { className: 'text-lg font-bold text-gray-900' }, '注册 AI学堂'),
+        React.createElement('h2', { className: 'text-lg font-bold text-gray-900' }, '注册 皮皮静的AI学堂'),
         React.createElement('button', { onClick: onClose, className: 'text-gray-400 hover:text-gray-600 text-xl' }, '✕')
       ),
       React.createElement('form', { onSubmit: handleSubmit, className: 'p-5 space-y-4' },
@@ -386,9 +386,9 @@ function Footer() {
       React.createElement('div', { className: 'flex flex-col md:flex-row justify-between items-center gap-4' },
         React.createElement('div', { className: 'flex items-center gap-2 text-lg font-bold text-brand-blue-600' },
           React.createElement('span', { className: 'w-7 h-7 bg-brand-blue-600 text-white rounded flex items-center justify-center text-xs' }, 'AI'),
-          'AI学堂'
+          '皮皮静的AI学堂'
         ),
-        React.createElement('p', { className: 'text-sm text-gray-500' }, '© 2026 AI学堂 - 系统学习AI工具，点亮智能未来'),
+        React.createElement('p', { className: 'text-sm text-gray-500' }, '© 2026 皮皮静的AI学堂 - 系统学习AI工具，点亮智能未来'),
         isAdmin ? React.createElement('a', { href: '#/admin', className: 'text-xs text-gray-400 hover:text-gray-600 transition-colors' }, '⚙️ 后台管理') : null
       )
     )

@@ -1,4 +1,5 @@
-require('dotenv').config();
+// 本地开发使用 .env，生产环境使用系统环境变量
+try { require('dotenv').config(); } catch(e) { /* .env not required in production */ }
 const express = require('express');
 const cors = require('cors');
 const path = require('path');
@@ -31,7 +32,7 @@ app.get('*', (req, res) => {
 });
 
 app.listen(PORT, () => {
-  console.log(`🚀 AI学堂服务器已启动: http://localhost:${PORT}`);
+  console.log(`🚀 皮皮静的AI学堂服务器已启动: http://localhost:${PORT}`);
   console.log(`📦 API 基础路径: http://localhost:${PORT}/api`);
   console.log(`🔑 管理员账号: admin / admin123`);
 });
